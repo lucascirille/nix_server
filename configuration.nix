@@ -1,0 +1,82 @@
+{ pkgs, lib, modulesPath, ... }:
+{
+  imports = [
+    (modulesPath + "/profiles/qemu-guest.nix")
+  ];
+
+  boot.loader.grub = {
+    enable = true;
+    efiSupport = true;
+    efiInstallAsRemovable = true;
+    device = "nodev";
+    configurationLimit = 5;
+  };
+  boot.loader.efi.canTouchEfiVariables = false;
+
+  boot.kernelParams = [ "console=ttyAMA0,115200" ];
+  zramSwap.enable = true;
+
+  networking = {
+    hostName = "neit-fabric";
+    useDHCP = lib.mkDefault true;
+    firewall = {
+      enable = true;
+      allowedTCPPorts = [ 22 ];
+    };
+  };
+
+  time.timeZone = "UTC";
+
+
+  users.users.neit = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" ];
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHe/mmyGdv+Ksa4C240zh0Wf9JchSGjIR4dZNm/vbPm9 lucas.cirille@gmail.com"
+    ];
+  };
+
+
+  security.sudo.wheelNeedsPassword = false;
+
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+
+  nix = {
+    settings = {
+      experimental-features = [ "nix-command" "flakes" ];
+      auto-optimise-store = true;
+      trusted-users = [ "root" "@wheel" ];
+    };
+    daemonCPUSchedPolicy = "idle";
+    daemonIOSchedClass = "idle";
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 14d";
+    };
+  };
+
+  environment.systemPackages = with pkgs; [
+    neovim
+    tmux
+    git
+    btop
+    ncdu
+    lsof
+    tree
+    curl
+    wget
+    jq
+    dig
+    tcpdump
+  ];
+
+  system.stateVersion = "26.11";
+}
