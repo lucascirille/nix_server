@@ -11,7 +11,10 @@
 
   virtualisation.oci-containers.containers.mc-neoforge = {
     image = "docker.io/itzg/minecraft-server:java21";
-    ports = [ "25565:25565" ];
+    ports = [
+      "25565:25565"
+      "24454:24454/udp"
+    ];
     volumes = [ "/srv/minecraft-neoforge:/data" ];
     extraOptions = [
       "--memory=8g"
@@ -55,4 +58,6 @@
   };
 
   networking.firewall.allowedTCPPorts = [ 25565 ];
+  networking.firewall.allowedUDPPorts = [ 24454 ];
+
 }
