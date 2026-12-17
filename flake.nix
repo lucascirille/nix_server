@@ -14,7 +14,7 @@
       system = "aarch64-linux";
       modules = [
         disko.nixosModules.disko
-        ./disk-config.nix
+        ./modules/modules.nix
         ./hardware-configuration.nix
         ./configuration.nix
       ];
