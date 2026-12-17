@@ -53,6 +53,8 @@
       OVERRIDE_ICON = "TRUE";
       MOTD = "        §8«§b§l✦ §6§lSURVIVAL §e§lNEOFORGE §b§l✦§8»\\n   §71.21.1 §8| §bVoz de Proximidad §8| §a¡Entrá a jugar!";
 
+      ONLINE_MODE = "FALSE";
+
       # Mods gestionados desde Modrinth (resuelve dependencias y quita los que borres)
       MODRINTH_DOWNLOAD_DEPENDENCIES = "required";
       MODRINTH_PROJECTS = builtins.concatStringsSep "," [
@@ -62,6 +64,8 @@
         "spark"
         "chunky"
         "simple-voice-chat"
+        "easyauth"
+        "skinrestorer"
         # Agregá acá otros slugs de Modrinth (uno por línea, sin comas)
       ];
     };
