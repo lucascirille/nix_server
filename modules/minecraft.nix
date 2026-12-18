@@ -4,9 +4,12 @@
   virtualisation.podman.enable = true;
   virtualisation.oci-containers.backend = "podman";
 
-  # Crea el directorio persistente con UID/GID 1000 (usuario interno del contenedor)
+  # Crea los directorios persistentes con UID/GID 1000 (usuario interno del contenedor)
   systemd.tmpfiles.rules = [
     "d /srv/minecraft-neoforge 0755 1000 1000 -"
+    "d /srv/minecraft-neoforge/config 0755 1000 1000 -"
+    "d /srv/minecraft-neoforge/config/worldedit 0755 1000 1000 -"
+    "d /srv/minecraft-neoforge/config/worldedit/schematics 0755 1000 1000 -"
   ];
 
   virtualisation.oci-containers.containers.mc-neoforge = {
@@ -53,6 +56,8 @@
       MAX_PLAYERS = "20";
       ENABLE_WHITELIST = "FALSE";
       ENFORCE_WHITELIST = "FALSE";
+      # Descomentá si elegís protección vanilla básica alrededor de /setworldspawn (radio en bloques)
+      # SPAWN_PROTECTION = "32";
 
       ICON = "/data/server_icon.jpeg";
       OVERRIDE_ICON = "TRUE";
@@ -75,7 +80,9 @@
         "alternate-current"
         "structure-layout-optimizer"
         "krypton-fnp"
-        # Agregá acá otros slugs de Modrinth (uno por línea, sin comas)
+        "worldedit"
+        # Descomentá "flan" si preferís proteger el Lobby con Admin Claim (bloquea creepers, fuego y PvP)
+        # "flan"
       ];
     };
 
@@ -87,13 +94,13 @@
   networking.firewall.allowedUDPPorts = [ 24454 ];
 
   systemd.services.podman-mc-neoforge.preStart = lib.mkAfter ''
-  cfg="/srv/minecraft-neoforge/config/servercore/config.yml"
-  if [ -f "$cfg" ]; then
-    ${pkgs.yq-go}/bin/yq -i '
-      .features."lobotomize-villagers".enabled = true |
-      .dynamic.enabled = true
-    ' "$cfg"
-    ${pkgs.coreutils}/bin/chown 1000:1000 "$cfg"
-  fi
-'';
+    cfg="/srv/minecraft-neoforge/config/servercore/config.yml"
+    if [ -f "$cfg" ]; then
+      ${pkgs.yq-go}/bin/yq -i '
+        .features."lobotomize-villagers".enabled = true |
+        .dynamic.enabled = true
+      ' "$cfg"
+      ${pkgs.coreutils}/bin/chown 1000:1000 "$cfg"
+    fi
+  '';
 }
