@@ -56,8 +56,6 @@
       MAX_PLAYERS = "20";
       ENABLE_WHITELIST = "FALSE";
       ENFORCE_WHITELIST = "FALSE";
-      # Descomentá si elegís protección vanilla básica alrededor de /setworldspawn (radio en bloques)
-      # SPAWN_PROTECTION = "32";
 
       ICON = "/data/server_icon.jpeg";
       OVERRIDE_ICON = "TRUE";
@@ -81,6 +79,7 @@
         "structure-layout-optimizer"
         "krypton-fnp"
         "worldedit"
+        "flan"
         # Descomentá "flan" si preferís proteger el Lobby con Admin Claim (bloquea creepers, fuego y PvP)
         # "flan"
       ];
