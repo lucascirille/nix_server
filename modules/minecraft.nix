@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, lib, ... }:
 
 {
   virtualisation.podman.enable = true;
@@ -42,6 +42,11 @@
       SIMULATION_DISTANCE = "6";
       NETWORK_COMPRESSION_THRESHOLD = "512";
 
+      # I/O de disco y pila de red Linux
+      REGION_FILE_COMPRESSION = "lz4";
+      SYNC_CHUNK_WRITES = "FALSE";
+      USE_NATIVE_TRANSPORT = "TRUE";
+
       # Reglas del servidor (abierto a cualquiera con la IP, sin whitelist)
       DIFFICULTY = "normal";
       MODE = "survival";
@@ -64,8 +69,12 @@
         "spark"
         "chunky"
         "simple-voice-chat"
-        "easyauth"
+        "directauth"
         "skinrestorer"
+        "servercore"
+        "alternate-current"
+        "structure-layout-optimizer"
+        "krypton-fnp"
         # Agregá acá otros slugs de Modrinth (uno por línea, sin comas)
       ];
     };
@@ -76,4 +85,15 @@
 
   networking.firewall.allowedTCPPorts = [ 25565 ];
   networking.firewall.allowedUDPPorts = [ 24454 ];
+
+  systemd.services.podman-mc-neoforge.preStart = lib.mkAfter ''
+  cfg="/srv/minecraft-neoforge/config/servercore/config.yml"
+  if [ -f "$cfg" ]; then
+    ${pkgs.yq-go}/bin/yq -i '
+      .features."lobotomize-villagers".enabled = true |
+      .dynamic.enabled = true
+    ' "$cfg"
+    ${pkgs.coreutils}/bin/chown 1000:1000 "$cfg"
+  fi
+'';
 }
