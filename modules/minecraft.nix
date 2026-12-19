@@ -113,7 +113,7 @@
   networking.firewall.allowedTCPPorts = [ 25565 ];
   networking.firewall.allowedUDPPorts = [ 24454 ];
 
-  # Aplica ajustes de ServerCore antes de iniciar el contenedor si la config ya fue generada
+  # Aplica ajustes de mods antes de iniciar el contenedor si las configs ya fueron generadas
   systemd.services.podman-mc-neoforge.preStart = lib.mkAfter ''
     cfg="/srv/minecraft-neoforge/config/servercore/config.yml"
     if [ -f "$cfg" ]; then
@@ -122,6 +122,13 @@
         .dynamic.enabled = true
       ' "$cfg"
       ${pkgs.coreutils}/bin/chown 1000:1000 "$cfg"
+    fi
+
+    # Fuerza spawn exclusivo de caballos SWEM (el comentario del .toml dice "SWE-M_ONLY", pero el enum real es "SWEM_ONLY")
+    swem_cfg="/srv/minecraft-neoforge/config/swem/swem-common.toml"
+    if [ -f "$swem_cfg" ]; then
+      ${pkgs.gnused}/bin/sed -i 's/^\([[:space:]]*wild-spawns[[:space:]]*=[[:space:]]*\)"[^"]*"/\1"SWEM_ONLY"/' "$swem_cfg"
+      ${pkgs.coreutils}/bin/chown 1000:1000 "$swem_cfg"
     fi
   '';
 }
