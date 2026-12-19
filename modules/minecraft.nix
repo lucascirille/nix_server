@@ -97,6 +97,10 @@
         "mezzconfig:beta" # Dependencia de JEI (solo tiene versiones beta en Modrinth)
         "jei"
         "jade"
+        "small-ships"
+        "when-dungeons-arise-seven-seas"
+        "tidal-towns"
+        "yungs-better-ocean-monuments"
       ];
 
       # Mods desde CurseForge (usa CF_API_KEY de sops-nix; no resuelve dependencias automáticamente)
