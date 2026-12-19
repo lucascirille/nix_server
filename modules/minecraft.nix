@@ -94,6 +94,7 @@
         "luckperms"
         "tab-was-taken"
         "elite-holograms"
+        "mezzconfig:beta" # Dependencia de JEI (solo tiene versiones beta en Modrinth)
         "jei"
         "jade"
       ];
