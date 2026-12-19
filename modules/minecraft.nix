@@ -91,6 +91,11 @@
         "worldedit"
         "flan"
         "essentialcommands"
+        "luckperms"
+        "tab-was-taken"
+        "elite-holograms"
+        "jei"
+        "jade"
       ];
 
       # Mods desde CurseForge (usa CF_API_KEY de sops-nix; no resuelve dependencias automáticamente)
