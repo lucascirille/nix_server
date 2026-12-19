@@ -214,6 +214,7 @@
       backup_dir="/srv/backups/minecraft"
       timestamp="$(date +%Y-%m-%d_%H-%M)"
       archive="$backup_dir/neoforge-$timestamp.tar.zst"
+      tmp_archive="$archive.tmp"
 
       running=0
       if podman inspect -f '{{.State.Running}}' mc-neoforge 2>/dev/null | grep -qx true; then
@@ -221,6 +222,7 @@
       fi
 
       cleanup() {
+        rm -f "$tmp_archive"
         if [ "$running" -eq 1 ]; then
           podman exec mc-neoforge rcon-cli save-on || true
         fi
@@ -239,7 +241,14 @@
       [ -d /srv/minecraft-neoforge/config ] && targets+=("config")
 
       if [ "''${#targets[@]}" -gt 0 ]; then
-        tar --zstd -cf "$archive" -C /srv/minecraft-neoforge "''${targets[@]}"
+        # GNU tar devuelve exit 1 (no fatal) si algún archivo cambia su mtime en caliente; solo 2+ es error real
+        tar_rc=0
+        tar --zstd --warning=no-file-changed --exclude='world/session.lock' \
+          -cf "$tmp_archive" -C /srv/minecraft-neoforge "''${targets[@]}" || tar_rc=$?
+        if [ "$tar_rc" -gt 1 ]; then
+          exit "$tar_rc"
+        fi
+        mv "$tmp_archive" "$archive"
         find "$backup_dir" -maxdepth 1 -name 'neoforge-*.tar.zst' -mtime +7 -delete
       fi
     '';
