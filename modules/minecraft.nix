@@ -96,13 +96,17 @@
       # Mods desde CurseForge (usa CF_API_KEY de sops-nix; no resuelve dependencias automáticamente)
       CURSEFORGE_FILES = builtins.concatStringsSep "," [
         "star-worm-equestrian"
-        "star-worm-core"
         "geckolib"
         "iceandfire-ce"
         "uranus"
         "jupiter"
       ];
 
+      # Workaround: mc-image-helper arma mal la URL CDN para File IDs de 8 dígitos cuando
+      # allowModDistribution=false (1034/9591 en vez de 10349/591 -> 403)
+      MODS = builtins.concatStringsSep "," [
+        "https://mediafilez.forgecdn.net/files/10349/591/swcore-7.0.0-0.1.jar"
+      ];
     };
   };
 
