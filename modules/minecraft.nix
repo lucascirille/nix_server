@@ -92,6 +92,7 @@
         "flan"
         "essentialcommands"
         "tab-was-taken"
+        "luckperms-chat"
         "elite-holograms"
         "mezzconfig:beta" # Dependencia de JEI (solo tiene versiones beta en Modrinth)
         "jei"
@@ -137,5 +138,55 @@
       ${pkgs.gnused}/bin/sed -i 's/^\([[:space:]]*wild-spawns[[:space:]]*=[[:space:]]*\)"[^"]*"/\1"SWEM_ONLY"/' "$swem_cfg"
       ${pkgs.coreutils}/bin/chown 1000:1000 "$swem_cfg"
     fi
+
+    # Diseño minimalista para TAB (paleta del MOTD: cian, dorado/amarillo, gris y verde)
+    tab_cfg="/srv/minecraft-neoforge/config/tab/config.yml"
+    if [ -f "$tab_cfg" ]; then
+      ${pkgs.yq-go}/bin/yq -i '
+        ."header-footer".enabled = true |
+        ."header-footer".designs.default.header = [
+          "",
+          "&b✦ &6&lSURVIVAL &e&lNEOFORGE &b✦",
+          "&7ᴏɴʟɪɴᴇ: &a%online%&8/&720",
+          ""
+        ] |
+        ."header-footer".designs.default.footer = [
+          "",
+          "&71.21.1  &8·  &a%tps% &7ᴛᴘꜱ  &8·  &b%ping%ms",
+          ""
+        ] |
+        ."playerlist-objective".enabled = true |
+        ."playerlist-objective".value = "%ping%" |
+        ."playerlist-objective"."fancy-value" = "&7%ping%ms" |
+        ."scoreboard-teams"."sorting-types" = [
+          "GROUPS:admin,mod,default",
+          "PLACEHOLDER_A_TO_Z:%player%"
+        ]
+      ' "$tab_cfg"
+      ${pkgs.coreutils}/bin/chown 1000:1000 "$tab_cfg"
+    fi
+
+    tab_groups="/srv/minecraft-neoforge/config/tab/groups.yml"
+    if [ -f "$tab_groups" ]; then
+      ${pkgs.yq-go}/bin/yq -i '
+        del(.Player) |
+        .admin.tabprefix = "&6✦ &e" |
+        .admin.tagprefix = "&6✦ &e" |
+        .mod.tabprefix = "&b✦ &f" |
+        .mod.tagprefix = "&b✦ &f" |
+        .default.tabprefix = "&b• &f" |
+        .default.tagprefix = "&b• &f"
+      ' "$tab_groups"
+      ${pkgs.coreutils}/bin/chown 1000:1000 "$tab_groups"
+    fi
+
+    # Formato minimalista del chat con LuckPerms Chat
+    lpc_cfg="/srv/minecraft-neoforge/config/lpcmod-common.toml"
+    if [ -f "$lpc_cfg" ]; then
+      ${pkgs.gnused}/bin/sed -i 's/^\([[:space:]]*chatFormat[[:space:]]*=[[:space:]]*\)"[^"]*"/\1"%prefix%%username%%suffix% \&8› \&f%chatmessage%"/' "$lpc_cfg"
+    else
+      printf 'chatFormat = "%%prefix%%%%username%%%%suffix%% &8› &f%%chatmessage%%"\n' > "$lpc_cfg"
+    fi
+    ${pkgs.coreutils}/bin/chown 1000:1000 "$lpc_cfg"
   '';
 }
