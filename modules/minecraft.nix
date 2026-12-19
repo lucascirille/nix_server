@@ -93,10 +93,14 @@
         "essentialcommands"
       ];
 
-      # Mods desde CurseForge (usa CF_API_KEY de sops-nix; acepta slug o Project ID)
+      # Mods desde CurseForge (usa CF_API_KEY de sops-nix; no resuelve dependencias automáticamente)
       CURSEFORGE_FILES = builtins.concatStringsSep "," [
         "star-worm-equestrian"
+        "star-worm-core"
+        "geckolib"
         "iceandfire-ce"
+        "uranus"
+        "jupiter"
       ];
     };
   };
