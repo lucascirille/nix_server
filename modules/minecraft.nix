@@ -152,10 +152,10 @@
       ${pkgs.coreutils}/bin/chown 1000:1000 "$cfg"
     fi
 
-    # Fuerza spawn exclusivo de caballos SWEM (el comentario del .toml dice "SWE-M_ONLY", pero el enum real es "SWEM_ONLY")
+    # Fuerza spawn exclusivo de caballos SWEM (en swcore 7.0 el valor real es "SWE-M_ONLY", sin tocar el spawn_rate)
     swem_cfg="/srv/minecraft-neoforge/config/swem/swem-common.toml"
     if [ -f "$swem_cfg" ]; then
-      ${pkgs.gnused}/bin/sed -i 's/^\([[:space:]]*wild-spawns[[:space:]]*=[[:space:]]*\)"[^"]*"/\1"SWEM_ONLY"/' "$swem_cfg"
+      ${pkgs.gnused}/bin/sed -i 's/^\([[:space:]]*wild-spawns[[:space:]]*=[[:space:]]*\)"[^"]*"/\1"SWE-M_ONLY"/' "$swem_cfg"
       ${pkgs.coreutils}/bin/chown 1000:1000 "$swem_cfg"
     fi
 
