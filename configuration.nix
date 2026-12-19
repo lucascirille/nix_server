@@ -76,6 +76,7 @@
     jq
     dig
     tcpdump
+    ghostty.terminfo # Terminfo para sesiones SSH desde Ghostty
   ];
 
   system.stateVersion = "26.11";
