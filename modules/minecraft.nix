@@ -102,17 +102,27 @@
         "jade"
         "appleskin"
         "corpse"
+        "curios" # Slots de accesorios para Artifacts y mochila en espalda (Sophisticated Backpacks)
         "sophisticated-backpacks"
+        "geckolib" # Gestionado por Modrinth para evitar duplicado entre SWEM y Aquamirae
         "small-ships"
         "when-dungeons-arise-seven-seas"
         "tidal-towns"
         "yungs-better-ocean-monuments"
+        "yungs-better-dungeons"
+        "yungs-better-nether-fortresses"
+        "yungs-better-strongholds"
+        "dungeons-and-taverns"
+        "aquamirae"
+        "simply-swords"
+        "endrem"
+        "artifacts"
+        "deeperdarker"
       ];
 
       # Mods desde CurseForge (usa CF_API_KEY de sops-nix; no resuelve dependencias automáticamente)
       CURSEFORGE_FILES = builtins.concatStringsSep "," [
         "star-worm-equestrian"
-        "geckolib"
         "iceandfire-ce"
         "uranus"
         "jupiter"
