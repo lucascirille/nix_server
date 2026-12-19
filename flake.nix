@@ -7,13 +7,18 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { nixpkgs, disko, ... }: {
+  outputs = { nixpkgs, disko, sops-nix, ... }: {
     nixosConfigurations.neit-fabric = nixpkgs.lib.nixosSystem {
       system = "aarch64-linux";
       modules = [
         disko.nixosModules.disko
+        sops-nix.nixosModules.sops
         ./modules/modules.nix
         ./hardware-configuration.nix
         ./configuration.nix

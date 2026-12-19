@@ -1,19 +1,20 @@
-{ pkgs, lib, modulesPath, ... }:
+{ pkgs, lib, ... }:
 {
-  imports = [
-    (modulesPath + "/profiles/qemu-guest.nix")
-  ];
-
-  boot.loader.grub = {
-    enable = true;
-    efiSupport = true;
-    efiInstallAsRemovable = true;
-    device = "nodev";
-    configurationLimit = 5;
+  # Arranque UEFI removible y consola serie requeridos por Oracle Cloud Ampere (ARM64)
+  boot = {
+    loader = {
+      grub = {
+        enable = true;
+        efiSupport = true;
+        efiInstallAsRemovable = true;
+        device = "nodev";
+        configurationLimit = 5;
+      };
+      efi.canTouchEfiVariables = false;
+    };
+    kernelParams = [ "console=ttyAMA0,115200" ];
   };
-  boot.loader.efi.canTouchEfiVariables = false;
 
-  boot.kernelParams = [ "console=ttyAMA0,115200" ];
   zramSwap.enable = true;
 
   networking = {
@@ -27,7 +28,6 @@
 
   time.timeZone = "UTC";
 
-
   users.users.neit = {
     isNormalUser = true;
     extraGroups = [ "wheel" ];
@@ -35,7 +35,6 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHe/mmyGdv+Ksa4C240zh0Wf9JchSGjIR4dZNm/vbPm9 lucas.cirille@gmail.com"
     ];
   };
-
 
   security.sudo.wheelNeedsPassword = false;
 
@@ -54,6 +53,7 @@
       auto-optimise-store = true;
       trusted-users = [ "root" "@wheel" ];
     };
+    # Baja prioridad de CPU/IO para que builds y GC no afecten servicios activos
     daemonCPUSchedPolicy = "idle";
     daemonIOSchedClass = "idle";
     gc = {
@@ -62,7 +62,6 @@
       options = "--delete-older-than 14d";
     };
   };
-
 
   environment.systemPackages = with pkgs; [
     neovim

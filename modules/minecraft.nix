@@ -1,10 +1,18 @@
-{ pkgs, lib, ... }:
-
+{ config, pkgs, lib, ... }:
 {
+  sops.secrets.minecraft_cf_api_key = { };
+
+  sops.templates."minecraft-neoforge.env" = {
+    content = ''
+      CF_API_KEY=${config.sops.placeholder.minecraft_cf_api_key}
+    '';
+    restartUnits = [ "podman-mc-neoforge.service" ];
+  };
+
   virtualisation.podman.enable = true;
   virtualisation.oci-containers.backend = "podman";
 
-  # Crea los directorios persistentes con UID/GID 1000 (usuario interno del contenedor)
+  # Directorios persistentes con UID/GID 1000 (usuario interno del contenedor itzg/minecraft-server)
   systemd.tmpfiles.rules = [
     "d /srv/minecraft-neoforge 0755 1000 1000 -"
     "d /srv/minecraft-neoforge/config 0755 1000 1000 -"
@@ -30,40 +38,42 @@
       "--cpus=2"
     ];
 
+    # Secreto renderizado en /run/secrets/rendered (fuera de /data y de /nix/store)
+    environmentFiles = [ config.sops.templates."minecraft-neoforge.env".path ];
+
     environment = {
       EULA = "TRUE";
       TZ = "America/Argentina/Buenos_Aires";
 
-      # Motor y versión
       TYPE = "NEOFORGE";
       VERSION = "1.21.1";
 
-      # Memoria y optimización (Ampere ARM64: 2 núcleos, 12 GB RAM)
+      # Ajuste para Oracle Cloud Ampere ARM64 (2 vCPU, 12 GB RAM)
       MEMORY = "6G";
       USE_AIKAR_FLAGS = "TRUE";
       VIEW_DISTANCE = "8";
       SIMULATION_DISTANCE = "6";
       NETWORK_COMPRESSION_THRESHOLD = "512";
+      ALLOW_FLIGHT = "TRUE";
 
-      # I/O de disco y pila de red Linux
       REGION_FILE_COMPRESSION = "lz4";
       SYNC_CHUNK_WRITES = "FALSE";
       USE_NATIVE_TRANSPORT = "TRUE";
 
-      # Reglas del servidor (abierto a cualquiera con la IP, sin whitelist)
+      # Servidor abierto sin whitelist ni autenticación Mojang (usa directauth)
       DIFFICULTY = "normal";
       MODE = "survival";
       MAX_PLAYERS = "20";
       ENABLE_WHITELIST = "FALSE";
       ENFORCE_WHITELIST = "FALSE";
+      ENABLE_COMMAND_BLOCK = "TRUE";
+      ONLINE_MODE = "FALSE";
 
       ICON = "/data/server_icon.jpeg";
       OVERRIDE_ICON = "TRUE";
       MOTD = "        §8«§b§l✦ §6§lSURVIVAL §e§lNEOFORGE §b§l✦§8»\\n   §71.21.1 §8| §bVoz de Proximidad §8| §a¡Entrá a jugar!";
 
-      ONLINE_MODE = "FALSE";
-
-      # Mods gestionados desde Modrinth (resuelve dependencias y quita los que borres)
+      # Mods desde Modrinth (resuelve dependencias requeridas y limpia mods removidos)
       MODRINTH_DOWNLOAD_DEPENDENCIES = "required";
       MODRINTH_PROJECTS = builtins.concatStringsSep "," [
         "lithium"
@@ -80,18 +90,21 @@
         "krypton-fnp"
         "worldedit"
         "flan"
-        # Descomentá "flan" si preferís proteger el Lobby con Admin Claim (bloquea creepers, fuego y PvP)
-        # "flan"
+        "essentialcommands"
+      ];
+
+      # Mods desde CurseForge (usa CF_API_KEY de sops-nix; acepta slug o Project ID)
+      CURSEFORGE_FILES = builtins.concatStringsSep "," [
+        "star-worm-equestrian"
+        "iceandfire-ce"
       ];
     };
-
-    # Opcional: para pasar secretos (ej. RCON_PASSWORD o CF_API_KEY) sin exponerlos en /nix/store
-    # environmentFiles = [ "/ruta/a/tu/minecraft.env" ];
   };
 
   networking.firewall.allowedTCPPorts = [ 25565 ];
   networking.firewall.allowedUDPPorts = [ 24454 ];
 
+  # Aplica ajustes de ServerCore antes de iniciar el contenedor si la config ya fue generada
   systemd.services.podman-mc-neoforge.preStart = lib.mkAfter ''
     cfg="/srv/minecraft-neoforge/config/servercore/config.yml"
     if [ -f "$cfg" ]; then

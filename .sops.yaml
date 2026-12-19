@@ -1,0 +1,8 @@
+keys:
+  - &neit_fabric age1hxxxta3krpxewkzn8x3scu0jp2j5wmttq25xan343rmva45p59gqyz073x
+
+creation_rules:
+  - path_regex: ^secrets/[^/]+\.(yaml|yml|json|env|ini)$
+    key_groups:
+      - age:
+          - *neit_fabric
