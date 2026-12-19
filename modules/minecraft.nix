@@ -18,6 +18,7 @@
     "d /srv/minecraft-neoforge/config 0755 1000 1000 -"
     "d /srv/minecraft-neoforge/config/worldedit 0755 1000 1000 -"
     "d /srv/minecraft-neoforge/config/worldedit/schematics 0755 1000 1000 -"
+    "d /srv/backups/minecraft 0750 root root -"
   ];
 
   virtualisation.oci-containers.containers.mc-neoforge = {
@@ -88,6 +89,8 @@
         "alternate-current"
         "structure-layout-optimizer"
         "krypton-fnp"
+        "clumps"
+        "noisium"
         "worldedit"
         "flan"
         "essentialcommands"
@@ -97,6 +100,9 @@
         "mezzconfig:beta" # Dependencia de JEI (solo tiene versiones beta en Modrinth)
         "jei"
         "jade"
+        "appleskin"
+        "corpse"
+        "sophisticated-backpacks"
         "small-ships"
         "when-dungeons-arise-seven-seas"
         "tidal-towns"
@@ -193,4 +199,58 @@
     fi
     ${pkgs.coreutils}/bin/chown 1000:1000 "$lpc_cfg"
   '';
+
+  # Backup diario en caliente (05:00 UTC = 02:00 ART) con retención de 7 días
+  systemd.services.minecraft-backup = {
+    description = "Backup diario del mundo y configs de Minecraft NeoForge";
+    path = with pkgs; [ podman gnutar zstd findutils gnugrep coreutils ];
+    serviceConfig = {
+      Type = "oneshot";
+      Nice = 19;
+      IOSchedulingClass = "idle";
+    };
+    script = ''
+      set -euo pipefail
+      backup_dir="/srv/backups/minecraft"
+      timestamp="$(date +%Y-%m-%d_%H-%M)"
+      archive="$backup_dir/neoforge-$timestamp.tar.zst"
+
+      running=0
+      if podman inspect -f '{{.State.Running}}' mc-neoforge 2>/dev/null | grep -qx true; then
+        running=1
+      fi
+
+      cleanup() {
+        if [ "$running" -eq 1 ]; then
+          podman exec mc-neoforge rcon-cli save-on || true
+        fi
+      }
+      trap cleanup EXIT
+
+      if [ "$running" -eq 1 ]; then
+        podman exec mc-neoforge rcon-cli save-off || true
+        podman exec mc-neoforge rcon-cli save-all flush || true
+        sleep 3
+      fi
+
+      # Incluye world y config si existen
+      targets=()
+      [ -d /srv/minecraft-neoforge/world ] && targets+=("world")
+      [ -d /srv/minecraft-neoforge/config ] && targets+=("config")
+
+      if [ "''${#targets[@]}" -gt 0 ]; then
+        tar --zstd -cf "$archive" -C /srv/minecraft-neoforge "''${targets[@]}"
+        find "$backup_dir" -maxdepth 1 -name 'neoforge-*.tar.zst' -mtime +7 -delete
+      fi
+    '';
+  };
+
+  systemd.timers.minecraft-backup = {
+    description = "Programación diaria de backups de Minecraft NeoForge";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "*-*-* 05:00:00";
+      Persistent = true;
+    };
+  };
 }
