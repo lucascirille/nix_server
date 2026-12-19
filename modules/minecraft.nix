@@ -91,7 +91,6 @@
         "worldedit"
         "flan"
         "essentialcommands"
-        "luckperms"
         "tab-was-taken"
         "elite-holograms"
         "mezzconfig:beta" # Dependencia de JEI (solo tiene versiones beta en Modrinth)
@@ -108,10 +107,12 @@
         "jupiter"
       ];
 
-      # Workaround: mc-image-helper arma mal la URL CDN para File IDs de 8 dígitos cuando
-      # allowModDistribution=false (1034/9591 en vez de 10349/591 -> 403)
+      # Descargas directas:
+      # - swcore: mc-image-helper arma mal la URL CDN para File IDs de 8 dígitos con allowModDistribution=false (403)
+      # - LuckPerms 5.4.150: la 5.4.140 etiquetada para 1.21.1 crashea el login en NeoForge 21.1.x ("Capability has not been initialised")
       MODS = builtins.concatStringsSep "," [
         "https://mediafilez.forgecdn.net/files/10349/591/swcore-7.0.0-0.1.jar"
+        "https://cdn.modrinth.com/data/Vebnzrzj/versions/dKAPoPGd/LuckPerms-NeoForge-5.4.150.jar"
       ];
     };
   };
