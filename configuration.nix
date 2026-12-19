@@ -33,6 +33,7 @@
     extraGroups = [ "wheel" ];
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHe/mmyGdv+Ksa4C240zh0Wf9JchSGjIR4dZNm/vbPm9 lucas.cirille@gmail.com"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJ3rckCSXp+umOc08HeDKG51pYZKFyJsUaOdV577C1iX u0_a518@localhost"
     ];
   };
 
