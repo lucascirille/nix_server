@@ -51,6 +51,7 @@ in
 
       TYPE = "NEOFORGE";
       VERSION = "1.21.1";
+      NEOFORGE_VERSION = "21.1.268";
 
       # Ajuste para Oracle Cloud Ampere ARM64 (2 vCPU, 12 GB RAM)
       MEMORY = "6G";
@@ -77,66 +78,81 @@ in
       OVERRIDE_ICON = "TRUE";
       MOTD = "        §8«§b§l✦ §6§lSURVIVAL §e§lNEOFORGE §b§l✦§8»\\n   §71.21.1 §8| §bVoz de Proximidad §8| §a¡Entrá a jugar!";
 
-      # Mods desde Modrinth (resuelve dependencias requeridas y limpia mods removidos)
+      # Mods desde Modrinth fijados por version_id (100% reproducible, coincide 1:1 con los clientes)
       MODRINTH_DOWNLOAD_DEPENDENCIES = "required";
       MODRINTH_PROJECTS = builtins.concatStringsSep "," [
-        "lithium"
-        "ferrite-core"
-        "modernfix"
-        "spark"
-        "chunky"
-        "simple-voice-chat"
-        "directauth"
-        "skinrestorer"
-        "servercore"
-        "alternate-current"
-        "structure-layout-optimizer"
-        "krypton-fnp"
-        "clumps"
-        "noisium"
-        "worldedit"
-        "flan"
-        "essentialcommands"
-        "tab-was-taken"
-        "luckperms-chat"
-        "elite-holograms"
-        "mezzconfig:beta" # Dependencia de JEI (solo tiene versiones beta en Modrinth)
-        "jei"
-        "jade"
-        "appleskin"
-        "corpse"
-        "curios" # Slots de accesorios para Artifacts y mochila en espalda (Sophisticated Backpacks)
-        "sophisticated-backpacks"
-        "geckolib" # Gestionado por Modrinth para evitar duplicado entre SWEM y Aquamirae
-        "small-ships"
-        "when-dungeons-arise-seven-seas"
-        "tidal-towns"
-        "yungs-better-ocean-monuments"
-        "yungs-better-dungeons"
-        "yungs-better-nether-fortresses"
-        "yungs-better-strongholds"
-        "dungeons-and-taverns"
-        "aquamirae"
-        "simply-swords"
-        "endrem"
-        "artifacts"
-        "deeperdarker"
-        "patchouli"
+        # Rendimiento y diagnósticos
+        "lithium:DDUrRVCA"                    # 0.15.4
+        "ferrite-core:x7kQWVju"               # 7.0.3
+        "modernfix:bxqTIGhS"                  # 5.28.0
+        "spark:v5qtqRQi"                      # 1.10.124
+        "chunky:LuFhm4eU"                     # 1.4.23
+        "servercore:6N9hXiRa"                 # 1.5.19
+        "alternate-current:PCNyL6v4"          # 1.9.0
+        "resourceful-config:lSbyRD6v"         # 3.0.11 (dep structure-layout-optimizer)
+        "structure-layout-optimizer:aLLYkEeX" # 1.0.14
+        "krypton-fnp:SUeOFygw"                # 0.2.28.1
+        "clumps:jo7lDoK4"                     # 19.0.0.1
+        "noisium:nJBE6tif"                    # 2.3.0
+
+        # Social, administración e interfaz
+        "simple-voice-chat:1xbK8gcD"          # 2.6.28
+        "directauth:xeWBdt5i"                 # 1.3.3
+        "skinrestorer:VW4OYPBP"               # 2.11.1
+        "worldedit:WTAFvuRx"                  # 7.3.8
+        "flan:LBSl6w7X"                       # 1.12.9
+        "essentialcommands:P4CE47vz"          # 1.0.0
+        "tab-was-taken:y9CxPRiX"              # 5.5.1
+        "luckperms-chat:mH7UFkG7"             # 1.21.1-3
+        "elite-holograms:WoHufWTq"            # 1.3.0
+        "patchouli:BIogJv2D"                  # 1.21.1-93
+
+        # HUD, QoL y supervivencia
+        "mezzconfig:sCHar43R"                 # 0.7.5 (dep JEI)
+        "jei:Eynzc0hl"                        # 19.76.1.484
+        "jade:j3kLnyzH"                       # 15.11.0
+        "appleskin:uAKA6Laj"                  # 3.0.9
+        "corpse:SElnDbg1"                     # 1.1.22
+        "curios:8lywiRts"                     # 9.6.1
+        "sophisticated-core:MeaGiakb"         # 1.5.51.2541
+        "sophisticated-backpacks:vhkbiwCN"    # 3.26.27.2292
+
+        # Estructuras, aventura, barcos, armas y jefes
+        "geckolib:k7D9pAsm"                   # 4.9.6 (SWEM + Aquamirae)
+        "small-ships:2iLK0Wz6"                # 2.0.2
+        "when-dungeons-arise-seven-seas:erk04BGa" # 1.0.4
+        "tidal-towns:ahvrY85Y"                # 2.0
+        "yungs-api:2prKITKh"                  # 5.1.9
+        "yungs-better-ocean-monuments:yFjEcj2g"   # 4.1.2
+        "yungs-better-dungeons:D6aZn0Em"      # 5.1.4
+        "yungs-better-nether-fortresses:iopJiJQp" # 3.1.5
+        "yungs-better-strongholds:8U0dIfSM"   # 5.1.3
+        "dungeons-and-taverns:BYUUUeZA"       # 4.4.4
+        "fragmentum:7eF6sqOL"                 # 5.6.0 (dep Aquamirae)
+        "aquamirae:lKu7coya"                  # 7.2.13
+        "architectury-api:xGfBrBzj"           # 13.0.12 (dep Simply Swords)
+        "kotlin-for-forge:9ZlVvei8"           # 5.13.0 (dep Fzzy Config)
+        "fzzy-config:jRuOkBAG"                # 0.7.7 (dep Simply Swords)
+        "simply-tooltips:Zb6dytvm"            # 0.1.5 (dep Simply Swords)
+        "simply-swords:nS0Yahr5"              # 1.70.2
+        "endrem:Xzg42PX9"                     # 6.3.0
+        "artifacts:lMfuK0o7"                  # 13.2.5
+        "deeperdarker:TuD0Zvi3"               # 1.4.1
       ];
 
-      # Mods desde CurseForge (usa CF_API_KEY de sops-nix; no resuelve dependencias automáticamente)
+      # Mods desde CurseForge fijados por file_id (usa CF_API_KEY de sops-nix)
       CURSEFORGE_FILES = builtins.concatStringsSep "," [
-        "star-worm-equestrian"
-        "iceandfire-ce"
-        "uranus"
-        "jupiter"
+        "star-worm-equestrian:10451054"       # swem 7.0.1
+        "iceandfire-ce:10404828"              # IceAndFireCE 2.2.3
+        "uranus:10400162"                     # uranus 3.0
+        "jupiter:7738312"                     # jupiter 2.3.7
       ];
 
       # Descargas directas:
-      # - swcore: mc-image-helper arma mal la URL CDN para File IDs de 8 dígitos con allowModDistribution=false (403)
+      # - swcore 7.0.1: mc-image-helper arma mal la URL CDN para File IDs de 8 dígitos con allowModDistribution=false (403)
       # - LuckPerms 5.4.150: la 5.4.140 etiquetada para 1.21.1 crashea el login en NeoForge 21.1.x ("Capability has not been initialised")
       MODS = builtins.concatStringsSep "," [
-        "https://mediafilez.forgecdn.net/files/10349/591/swcore-7.0.0-0.1.jar"
+        "https://mediafilez.forgecdn.net/files/10451/12/swcore_neoforge_1.21.1_7.0.1.jar"
         "https://cdn.modrinth.com/data/Vebnzrzj/versions/dKAPoPGd/LuckPerms-NeoForge-5.4.150.jar"
       ];
     };
