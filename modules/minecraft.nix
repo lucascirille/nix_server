@@ -1,4 +1,7 @@
 { config, pkgs, lib, ... }:
+let
+  guideBookJar = import ./guide-book.nix { inherit pkgs; };
+in
 {
   sops.secrets.minecraft_cf_api_key = { };
 
@@ -118,6 +121,7 @@
         "endrem"
         "artifacts"
         "deeperdarker"
+        "patchouli"
       ];
 
       # Mods desde CurseForge (usa CF_API_KEY de sops-nix; no resuelve dependencias automáticamente)
@@ -143,6 +147,10 @@
 
   # Aplica ajustes de mods antes de iniciar el contenedor si las configs ya fueron generadas
   systemd.services.podman-mc-neoforge.preStart = lib.mkAfter ''
+    # Instala/actualiza el libro guía Patchouli del servidor en mods/
+    ${pkgs.coreutils}/bin/install -d -m 0755 -o 1000 -g 1000 /srv/minecraft-neoforge/mods
+    ${pkgs.coreutils}/bin/install -m 0644 -o 1000 -g 1000 ${guideBookJar} /srv/minecraft-neoforge/mods/neit-guide-1.0.0.jar
+
     cfg="/srv/minecraft-neoforge/config/servercore/config.yml"
     if [ -f "$cfg" ]; then
       ${pkgs.yq-go}/bin/yq -i '
