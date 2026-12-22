@@ -74,29 +74,31 @@ let
     };
 
     client_extras = [
+      # Mejoras visuales y de realismo (EMF + ETF + FreshAnimations juntos como un solo paquete)
       {
         source = "modrinth";
-        version_id = "u8G9bycc"; # Entity Model Features 3.3.17
+        version_id = "u8G9bycc"; # Entity Model Features 3.3.17 (requerido por FreshAnimations)
         target_dir = "mods";
-        category = "client_mod";
+        category = "client_visuals";
       }
       {
         source = "modrinth";
-        version_id = "B3V6gc0V"; # Entity Texture Features 7.2.11
+        version_id = "B3V6gc0V"; # Entity Texture Features 7.2.11 (requerido por FreshAnimations)
         target_dir = "mods";
-        category = "client_mod";
-      }
-      {
-        source = "modrinth";
-        version_id = "npJ9iftz"; # Sodium 0.8.15
-        target_dir = "mods";
-        category = "client_mod";
+        category = "client_visuals";
       }
       {
         source = "modrinth";
         version_id = "HC1XRKGD"; # FreshAnimations v1.11.2
         target_dir = "resourcepacks";
-        category = "client_resourcepack";
+        category = "client_visuals";
+      }
+      # Mods recomendados del cliente (rendimiento)
+      {
+        source = "modrinth";
+        version_id = "npJ9iftz"; # Sodium 0.8.15
+        target_dir = "mods";
+        category = "client_mod";
       }
     ];
   };
@@ -119,12 +121,13 @@ in
   # Directorio estático publicado por Nginx y carpetas de convención vigiladas por systemd:
   # - /srv/shulkersync/manifest.json: generado atómicamente por shulkersync-manifest-gen
   # - /srv/shulkersync/files/neit-guide-1.0.0.jar: enlazado declarativamente al derivation de guide-book.nix
-  # - /srv/shulkersync/files/{client_configs,client_resourcepacks,client_mods}: archivos propios opcionales
+  # - /srv/shulkersync/files/{client_configs,client_resourcepacks,client_shaders,client_mods}: archivos propios opcionales
   systemd.tmpfiles.rules = [
     "d /srv/shulkersync 2755 neit nginx -"
     "d /srv/shulkersync/files 2755 neit nginx -"
     "d /srv/shulkersync/files/client_configs 2755 neit nginx -"
     "d /srv/shulkersync/files/client_resourcepacks 2755 neit nginx -"
+    "d /srv/shulkersync/files/client_shaders 2755 neit nginx -"
     "d /srv/shulkersync/files/client_mods 2755 neit nginx -"
     "L+ /srv/shulkersync/files/neit-guide-1.0.0.jar - - - - ${guideBookJar}"
   ];
@@ -177,6 +180,7 @@ in
         "/srv/shulkersync/files"
         "/srv/shulkersync/files/client_configs"
         "/srv/shulkersync/files/client_resourcepacks"
+        "/srv/shulkersync/files/client_shaders"
         "/srv/shulkersync/files/client_mods"
       ];
       PathModified = [
