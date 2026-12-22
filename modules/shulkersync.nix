@@ -93,10 +93,22 @@ let
         target_dir = "resourcepacks";
         category = "client_visuals";
       }
-      # Mods recomendados del cliente (rendimiento)
+      # Mods recomendados del cliente (rendimiento y mapas)
       {
         source = "modrinth";
         version_id = "npJ9iftz"; # Sodium 0.8.15
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "irjR7dHk"; # Xaero's Minimap 26.6.0
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "SnQ4SoDe"; # Xaero's World Map 1.47.0
         target_dir = "mods";
         category = "client_mod";
       }
