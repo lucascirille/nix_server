@@ -40,7 +40,28 @@
       "inputs": {
         "disko": "disko",
         "nixpkgs": "nixpkgs",
+        "shulkersync-manifest-gen": "shulkersync-manifest-gen",
         "sops-nix": "sops-nix"
+      }
+    },
+    "shulkersync-manifest-gen": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797909603,
+        "narHash": "sha256-qX9qGDquO/oUC8Kohkti9lETUfM2gGiZNlCfkQi+Jcg=",
+        "owner": "lucascirille",
+        "repo": "shulkersync-manifest-gen",
+        "rev": "647b59705e34e54f9bcb1591e1d5a1d6d24d3730",
+        "type": "github"
+      },
+      "original": {
+        "owner": "lucascirille",
+        "repo": "shulkersync-manifest-gen",
+        "type": "github"
       }
     },
     "sops-nix": {

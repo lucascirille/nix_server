@@ -11,11 +11,18 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    shulkersync-manifest-gen = {
+      url = "github:lucascirille/shulkersync-manifest-gen";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { nixpkgs, disko, sops-nix, ... }: {
+  outputs = { nixpkgs, disko, sops-nix, shulkersync-manifest-gen, ... }: {
     nixosConfigurations.neit-fabric = nixpkgs.lib.nixosSystem {
       system = "aarch64-linux";
+      specialArgs = {
+        inherit shulkersync-manifest-gen;
+      };
       modules = [
         disko.nixosModules.disko
         sops-nix.nixosModules.sops

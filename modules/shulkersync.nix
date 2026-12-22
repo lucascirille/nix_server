@@ -1,0 +1,254 @@
+{ config, pkgs, shulkersync-manifest-gen, ... }:
+let
+  domain = "losdolobu.duckdns.org";
+  acmeEmail = "lucas.cirille@gmail.com";
+
+  guideBookJar = import ./guide-book.nix { inherit pkgs; };
+  manifestGenPkg = shulkersync-manifest-gen.packages.${pkgs.stdenv.hostPlatform.system}.default;
+
+  tomlFormat = pkgs.formats.toml { };
+  manifestGenConfig = tomlFormat.generate "shulkersync-manifest-gen.toml" {
+    preserve_files = [
+      "options.txt"
+      "servers.dat"
+      "config/voicechat/voicechat-client.properties"
+    ];
+
+    server = {
+      name = "Survival NeoForge";
+      slug = "survival-neoforge";
+    };
+
+    minecraft = {
+      version = "1.21.1";
+      required_java = 21;
+      neoforge_version = "21.1.268";
+    };
+
+    paths = {
+      mods_dir = "/srv/minecraft-neoforge/mods";
+      hosted_files_dir = "/srv/shulkersync/files";
+      output_manifest = "/srv/shulkersync/manifest.json";
+      cache_file = "/var/lib/shulkersync-manifest-gen/cache.json";
+      lock_file = "/var/lib/shulkersync-manifest-gen/run.lock";
+      public_base_url = "https://${domain}";
+    };
+
+    behavior = {
+      settle_secs = 5;
+      max_settle_secs = 60;
+      unresolved_policy = "fail";
+      allow_empty_mods = false;
+      verify_curseforge_cdn_head = true;
+    };
+
+    side_overrides = {
+      "spark*" = "server";
+      "Chunky*" = "server";
+      "servercore*" = "server";
+      "alternate_current*" = "server";
+      "resourcefulconfig*" = "server";
+      "structure_layout_optimizer*" = "server";
+      "krypton_fnp*" = "server";
+      "Clumps*" = "server";
+      "noisium*" = "server";
+      "directauth*" = "server";
+      "skinrestorer*" = "server";
+      "worldedit*" = "server";
+      "flan*" = "server";
+      "essentials-neoforge*" = "server";
+      "TAB*" = "server";
+      "lpcmod*" = "server";
+      "EliteHolograms*" = "server";
+      "LuckPerms*" = "server";
+      "DungeonsAriseSevenSeas*" = "server";
+      "tidal-towns*" = "server";
+      "Yungs*" = "server";
+      "dungeons-and-taverns*" = "server";
+      "SimplyTooltips*" = "client";
+    };
+
+    client_extras = [
+      {
+        source = "modrinth";
+        version_id = "u8G9bycc"; # Entity Model Features 3.3.17
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "B3V6gc0V"; # Entity Texture Features 7.2.11
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "npJ9iftz"; # Sodium 0.8.15
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "HC1XRKGD"; # FreshAnimations v1.11.2
+        target_dir = "resourcepacks";
+        category = "client_resourcepack";
+      }
+    ];
+  };
+in
+{
+  environment.systemPackages = [ manifestGenPkg ];
+
+  environment.etc."shulkersync-manifest-gen/config.toml".source = manifestGenConfig;
+
+  # Secreto CF_API_KEY renderizado en /run/secrets/rendered (fuera de /nix/store), solo legible por neit
+  sops.templates."shulkersync-manifest-gen.env" = {
+    content = ''
+      CF_API_KEY=${config.sops.placeholder.minecraft_cf_api_key}
+    '';
+    owner = "neit";
+    group = "nginx";
+    mode = "0400";
+  };
+
+  # Directorio estático publicado por Nginx y carpetas de convención vigiladas por systemd:
+  # - /srv/shulkersync/manifest.json: generado atómicamente por shulkersync-manifest-gen
+  # - /srv/shulkersync/files/neit-guide-1.0.0.jar: enlazado declarativamente al derivation de guide-book.nix
+  # - /srv/shulkersync/files/{client_configs,client_resourcepacks,client_mods}: archivos propios opcionales
+  systemd.tmpfiles.rules = [
+    "d /srv/shulkersync 2755 neit nginx -"
+    "d /srv/shulkersync/files 2755 neit nginx -"
+    "d /srv/shulkersync/files/client_configs 2755 neit nginx -"
+    "d /srv/shulkersync/files/client_resourcepacks 2755 neit nginx -"
+    "d /srv/shulkersync/files/client_mods 2755 neit nginx -"
+    "L+ /srv/shulkersync/files/neit-guide-1.0.0.jar - - - - ${guideBookJar}"
+  ];
+
+  systemd.services.shulkersync-manifest-gen = {
+    description = "Genera y publica atómicamente manifest.json para ShulkerSync";
+    after = [
+      "network-online.target"
+      "systemd-tmpfiles-setup.service"
+    ];
+    wants = [ "network-online.target" ];
+    wantedBy = [ "multi-user.target" ];
+    restartTriggers = [
+      manifestGenConfig
+      guideBookJar
+    ];
+
+    unitConfig = {
+      StartLimitIntervalSec = 600;
+      StartLimitBurst = 5;
+    };
+
+    serviceConfig = {
+      Type = "exec";
+      User = "neit";
+      Group = "nginx";
+      StateDirectory = "shulkersync-manifest-gen";
+      StateDirectoryMode = "0750";
+      EnvironmentFile = config.sops.templates."shulkersync-manifest-gen.env".path;
+      ExecStart = "${manifestGenPkg}/bin/shulkersync-manifest-gen --config /etc/shulkersync-manifest-gen/config.toml";
+      Restart = "on-failure";
+      RestartSec = "30s";
+
+      # Endurecimiento: solo escritura en /srv/shulkersync y StateDirectory
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      PrivateDevices = true;
+      ProtectHome = true;
+      ProtectSystem = "strict";
+      ReadWritePaths = [ "/srv/shulkersync" ];
+    };
+  };
+
+  systemd.paths.shulkersync-manifest-gen = {
+    description = "Vigila cambios en mods y archivos alojados para regenerar manifest.json";
+    wantedBy = [ "multi-user.target" ];
+    pathConfig = {
+      PathChanged = [
+        "/srv/minecraft-neoforge/mods"
+        "/srv/shulkersync/files"
+        "/srv/shulkersync/files/client_configs"
+        "/srv/shulkersync/files/client_resourcepacks"
+        "/srv/shulkersync/files/client_mods"
+      ];
+      PathModified = [
+        "/srv/shulkersync/files/neit-guide-1.0.0.jar"
+      ];
+      TriggerLimitIntervalSec = "15s";
+      TriggerLimitBurst = 5;
+      Unit = "shulkersync-manifest-gen.service";
+    };
+  };
+
+  systemd.timers.shulkersync-manifest-gen = {
+    description = "Respaldo diario de regeneración del manifest.json de ShulkerSync";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "daily";
+      RandomizedDelaySec = "10m";
+      Persistent = true;
+      Unit = "shulkersync-manifest-gen.service";
+    };
+  };
+
+  security.acme = {
+    acceptTerms = true;
+    defaults.email = acmeEmail;
+  };
+
+  services.nginx = {
+    enable = true;
+    recommendedTlsSettings = true;
+    recommendedOptimisation = true;
+    recommendedGzipSettings = true;
+
+    virtualHosts.${domain} = {
+      enableACME = true;
+      forceSSL = true;
+      root = "/srv/shulkersync";
+
+      extraConfig = ''
+        autoindex off;
+        if ($request_method !~ ^(GET|HEAD)$) {
+          return 405;
+        }
+      '';
+
+      locations = {
+        "= /manifest.json" = {
+          extraConfig = ''
+            limit_except GET HEAD {
+              deny all;
+            }
+            types {
+              application/json json;
+            }
+            default_type application/json;
+            add_header Cache-Control "no-cache, must-revalidate" always;
+          '';
+        };
+
+        "/files/" = {
+          extraConfig = ''
+            limit_except GET HEAD {
+              deny all;
+            }
+            add_header Cache-Control "public, max-age=86400" always;
+          '';
+        };
+
+        "/" = {
+          return = "404";
+        };
+      };
+    };
+  };
+
+  networking.firewall.allowedTCPPorts = [
+    80
+    443
+  ];
+}
