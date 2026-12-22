@@ -51,11 +51,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797909603,
-        "narHash": "sha256-qX9qGDquO/oUC8Kohkti9lETUfM2gGiZNlCfkQi+Jcg=",
+        "lastModified": 1797917347,
+        "narHash": "sha256-ptDj3B3ZqnmTTP+txewo6qVcZz0OdwT0bdkBxHeRI78=",
         "owner": "lucascirille",
         "repo": "shulkersync-manifest-gen",
-        "rev": "647b59705e34e54f9bcb1591e1d5a1d6d24d3730",
+        "rev": "25747fd04e5cfd64d419148d1fb355e391882901",
         "type": "github"
       },
       "original": {

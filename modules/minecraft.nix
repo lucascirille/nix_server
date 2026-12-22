@@ -1,6 +1,9 @@
 { config, pkgs, lib, ... }:
 let
-  guideBookJar = import ./guide-book.nix { inherit pkgs; };
+  guideBookJar = import ./guide-book.nix {
+    inherit pkgs;
+    serverName = config.neit.server.name;
+  };
 in
 {
   sops.secrets.minecraft_cf_api_key = { };

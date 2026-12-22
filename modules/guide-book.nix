@@ -1,4 +1,4 @@
-{ pkgs }:
+{ pkgs, serverName ? "Survival NeoForge" }:
 
 let
   bookId = "guia_servidor";
@@ -9,13 +9,13 @@ let
     "pack.mcmeta" = builtins.toJSON {
       pack = {
         pack_format = 34;
-        description = "Guia Survival NeoForge";
+        description = "Guia ${serverName}";
       };
     };
 
     "data/${ns}/patchouli_books/${bookId}/book.json" = builtins.toJSON {
-      name = "Guía Survival NeoForge";
-      landing_text = "¡Bienvenido a $(#FFAA00)$(l)Survival NeoForge$()!$(br2)Esta guía opcional resume $(3)comandos, teclas y los mods principales$() para que explores a tu ritmo sin perderte.$(br2)$(7)Tip rápido: en tu inventario apretá $(l)R$() sobre un ítem para ver cómo se craftea y $(l)U$() para ver sus usos.";
+      name = "Guía ${serverName}";
+      landing_text = "¡Bienvenido a $(#FFAA00)$(l)${serverName}$()!$(br2)Esta guía opcional resume $(3)comandos, teclas y los mods principales$() para que explores a tu ritmo sin perderte.$(br2)$(7)Tip rápido: en tu inventario apretá $(l)R$() sobre un ítem para ver cómo se craftea y $(l)U$() para ver sus usos.";
       version = 1;
       book_texture = "patchouli:textures/gui/book_cyan.png";
       model = "patchouli:book_cyan";
@@ -230,8 +230,8 @@ let
     [[mods]]
     modId="${ns}"
     version="1.0.0"
-    displayName="Guía Survival NeoForge"
-    description="Guía ilustrada en español para el servidor Survival NeoForge."
+    displayName="Guía ${serverName}"
+    description="Guía ilustrada en español para el servidor ${serverName}."
     displayTest="IGNORE_ALL_VERSION"
   '';
 

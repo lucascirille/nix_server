@@ -1,5 +1,11 @@
 { pkgs, lib, ... }:
 {
+  # Identidad centralizada del servidor (cambiar aquí actualiza guía, Nginx/ACME, manifest.json y servers.dat)
+  neit.server = {
+    name = "Survival NeoForge";
+    dns = "losdolobu.duckdns.org";
+  };
+
   # Arranque UEFI removible y consola serie requeridos por Oracle Cloud Ampere (ARM64)
   boot = {
     loader = {

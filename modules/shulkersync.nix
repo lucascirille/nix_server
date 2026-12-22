@@ -1,9 +1,13 @@
 { config, pkgs, shulkersync-manifest-gen, ... }:
 let
-  domain = "losdolobu.duckdns.org";
+  domain = config.neit.server.dns;
+  serverName = config.neit.server.name;
+  serverSlug = config.neit.server.slug;
   acmeEmail = "lucas.cirille@gmail.com";
 
-  guideBookJar = import ./guide-book.nix { inherit pkgs; };
+  guideBookJar = import ./guide-book.nix {
+    inherit pkgs serverName;
+  };
   manifestGenPkg = shulkersync-manifest-gen.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   tomlFormat = pkgs.formats.toml { };
@@ -15,8 +19,9 @@ let
     ];
 
     server = {
-      name = "Survival NeoForge";
-      slug = "survival-neoforge";
+      name = serverName;
+      slug = serverSlug;
+      address = domain;
     };
 
     minecraft = {
