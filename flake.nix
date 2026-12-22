@@ -12,7 +12,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     shulkersync-manifest-gen = {
-      url = "github:lucascirille/shulkersync-manifest-gen";
+      url = "git+ssh://git@github.com/lucascirille/shulkersync-manifest-gen.git";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

@@ -53,15 +53,15 @@
       "locked": {
         "lastModified": 1797920115,
         "narHash": "sha256-6bKzTuTKrOl0AsF0nopxTuxj65q1QQ0PG8YNrGgbm7c=",
-        "owner": "lucascirille",
-        "repo": "shulkersync-manifest-gen",
+        "ref": "refs/heads/main",
         "rev": "c4c01b0868138b102fb70ce43015ff506cc66ea6",
-        "type": "github"
+        "revCount": 3,
+        "type": "git",
+        "url": "ssh://git@github.com/lucascirille/shulkersync-manifest-gen.git"
       },
       "original": {
-        "owner": "lucascirille",
-        "repo": "shulkersync-manifest-gen",
-        "type": "github"
+        "type": "git",
+        "url": "ssh://git@github.com/lucascirille/shulkersync-manifest-gen.git"
       }
     },
     "sops-nix": {
