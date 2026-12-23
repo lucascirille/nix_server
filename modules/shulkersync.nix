@@ -1,3 +1,4 @@
+# Publicación automática de manifest.json y artefactos estáticos para ShulkerSync vía Nginx + systemd
 { config, pkgs, shulkersync-manifest-gen, ... }:
 let
   domain = config.neit.server.dns;
@@ -12,6 +13,7 @@ let
 
   tomlFormat = pkgs.formats.toml { };
   manifestGenConfig = tomlFormat.generate "shulkersync-manifest-gen.toml" {
+    # Archivos del cliente que ShulkerSync nunca sobrescribe ni elimina en futuras sincronizaciones
     preserve_files = [
       "options.txt"
       "servers.dat"
@@ -24,6 +26,7 @@ let
       address = domain;
     };
 
+    # Mantener sincronizado con VERSION y NEOFORGE_VERSION en `modules/minecraft.nix`
     minecraft = {
       version = "1.21.1";
       required_java = 21;
@@ -39,6 +42,7 @@ let
       public_base_url = "https://${domain}";
     };
 
+    # Política fail-safe: espera 5s de inactividad, aborta ante mods sin resolver o mods_dir vacío y valida fallback CDN con HEAD
     behavior = {
       settle_secs = 5;
       max_settle_secs = 60;
@@ -47,6 +51,7 @@ let
       verify_curseforge_cdn_head = true;
     };
 
+    # Overrides de lado cuando los metadatos de Modrinth/CurseForge son ambiguos: evita enviar mods server-only a los clientes
     side_overrides = {
       "spark*" = "server";
       "Chunky*" = "server";
@@ -134,6 +139,7 @@ in
   # - /srv/shulkersync/manifest.json: generado atómicamente por shulkersync-manifest-gen
   # - /srv/shulkersync/files/neit-guide-1.0.0.jar: enlazado declarativamente al derivation de guide-book.nix
   # - /srv/shulkersync/files/{client_configs,client_resourcepacks,client_shaders,client_mods}: archivos propios opcionales
+  # Modo 2755 (setgid) con grupo `nginx`: nuevos archivos heredan el grupo para que Nginx pueda servirlos
   systemd.tmpfiles.rules = [
     "d /srv/shulkersync 2755 neit nginx -"
     "d /srv/shulkersync/files 2755 neit nginx -"
@@ -152,11 +158,13 @@ in
     ];
     wants = [ "network-online.target" ];
     wantedBy = [ "multi-user.target" ];
+    # Regenera manifest.json automáticamente en cada rebuild si cambia la config o el libro guía
     restartTriggers = [
       manifestGenConfig
       guideBookJar
     ];
 
+    # Evita bucles infinitos de reintentos si falla Modrinth/CurseForge o falta una clave
     unitConfig = {
       StartLimitIntervalSec = 600;
       StartLimitBurst = 5;
@@ -195,6 +203,7 @@ in
         "/srv/shulkersync/files/client_shaders"
         "/srv/shulkersync/files/client_mods"
       ];
+      # PathModified (en vez de PathChanged) detecta reemplazos del destino del symlink guide-book.nix
       PathModified = [
         "/srv/shulkersync/files/neit-guide-1.0.0.jar"
       ];
@@ -231,6 +240,7 @@ in
       forceSSL = true;
       root = "/srv/shulkersync";
 
+      # Solo lectura estática (GET/HEAD) sin listado de directorios; el resto devuelve 404/405
       extraConfig = ''
         autoindex off;
         if ($request_method !~ ^(GET|HEAD)$) {
@@ -248,6 +258,7 @@ in
               application/json json;
             }
             default_type application/json;
+            # Siempre revalida ETag/mtime para que los clientes vean cambios del servidor al instante
             add_header Cache-Control "no-cache, must-revalidate" always;
           '';
         };
@@ -257,6 +268,7 @@ in
             limit_except GET HEAD {
               deny all;
             }
+            # Artefactos propios versionados: cacheables 24h por clientes/proxies
             add_header Cache-Control "public, max-age=86400" always;
           '';
         };
@@ -268,6 +280,7 @@ in
     };
   };
 
+  # Puerto 80 requerido para renovación automática de certificados TLS vía ACME HTTP-01 (y redirect a 443)
   networking.firewall.allowedTCPPorts = [
     80
     443

@@ -1,5 +1,7 @@
+# Opciones declarativas compartidas para mantener nombre, slug y DNS sincronizados entre módulos
 { config, lib, ... }:
 let
+  # Normaliza al alfabeto estricto [a-z0-9-_] que exige ShulkerSync para `server.slug`
   slugify =
     str:
     let

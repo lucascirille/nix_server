@@ -37,6 +37,7 @@
       };
 
       hostname = {
+        # Muestra siempre user@host (incluso dentro de tmux) para distinguir el VPS de la máquina local
         ssh_only = false;
         style = "bold magenta";
         format = "[@$hostname]($style) ";

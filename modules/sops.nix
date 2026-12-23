@@ -18,6 +18,7 @@ in
     defaultSopsFile = ../secrets/secrets.yaml;
     defaultSopsFormat = "yaml";
 
+    # Deriva la clave age desde la host key SSH del VPS (debe coincidir con la clave pública en .sops.yaml)
     age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
     # Solo se usa age; evita importar /etc/ssh/ssh_host_rsa_key en GPG en cada activación
     gnupg.sshKeyPaths = [ ];

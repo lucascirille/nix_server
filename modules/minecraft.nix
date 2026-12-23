@@ -32,14 +32,15 @@ in
     autoStart = true;
 
     ports = [
-      "25565:25565/tcp"
-      "24454:24454/udp"
+      "25565:25565/tcp" # Minecraft principal
+      "24454:24454/udp" # Simple Voice Chat (voz por proximidad)
     ];
 
     volumes = [
       "/srv/minecraft-neoforge:/data"
     ];
 
+    # 8 GB de techo al contenedor vs 6 GB de heap JVM: deja ~2 GB para off-heap, metaspace y SO
     extraOptions = [
       "--memory=8g"
       "--cpus=2"
@@ -52,6 +53,7 @@ in
       EULA = "TRUE";
       TZ = "America/Argentina/Buenos_Aires";
 
+      # Mantener VERSION y NEOFORGE_VERSION sincronizados con `modules/shulkersync.nix`
       TYPE = "NEOFORGE";
       VERSION = "1.21.1";
       NEOFORGE_VERSION = "21.1.268";
@@ -62,13 +64,13 @@ in
       VIEW_DISTANCE = "8";
       SIMULATION_DISTANCE = "6";
       NETWORK_COMPRESSION_THRESHOLD = "512";
-      ALLOW_FLIGHT = "TRUE";
+      ALLOW_FLIGHT = "TRUE"; # Evita kicks falsos al montar dragones/barcos/entidades con mods
 
       REGION_FILE_COMPRESSION = "lz4";
       SYNC_CHUNK_WRITES = "FALSE";
       USE_NATIVE_TRANSPORT = "TRUE";
 
-      # Servidor abierto sin whitelist ni autenticación Mojang (usa directauth)
+      # Servidor abierto sin whitelist ni autenticación Mojang (protegido por contraseña vía directauth)
       DIFFICULTY = "normal";
       MODE = "survival";
       MAX_PLAYERS = "20";
@@ -170,6 +172,7 @@ in
     ${pkgs.coreutils}/bin/install -d -m 0755 -o 1000 -g 1000 /srv/minecraft-neoforge/mods
     ${pkgs.coreutils}/bin/install -m 0644 -o 1000 -g 1000 ${guideBookJar} /srv/minecraft-neoforge/mods/neit-guide-1.0.0.jar
 
+    # Reduce carga de CPU en aldeanos atrapados y ajusta view/simulation distance dinámicamente según TPS
     cfg="/srv/minecraft-neoforge/config/servercore/config.yml"
     if [ -f "$cfg" ]; then
       ${pkgs.yq-go}/bin/yq -i '
@@ -258,6 +261,7 @@ in
         running=1
       fi
 
+      # Garantiza reactivar `save-on` y borrar temporales incluso si tar o el script fallan
       cleanup() {
         rm -f "$tmp_archive"
         if [ "$running" -eq 1 ]; then
@@ -266,6 +270,7 @@ in
       }
       trap cleanup EXIT
 
+      # Congela escrituras de chunks y fuerza flush a disco para obtener un snapshot consistente en caliente
       if [ "$running" -eq 1 ]; then
         podman exec mc-neoforge rcon-cli save-off || true
         podman exec mc-neoforge rcon-cli save-all flush || true

@@ -1,3 +1,4 @@
+# Esquema de particionado declarativo para Disko (usado solo en aprovisionamiento inicial, no en nixos-rebuild)
 { lib, ... }:
 {
   disko.devices = {
@@ -15,6 +16,7 @@
                 type = "filesystem";
                 format = "vfat";
                 mountpoint = "/boot";
+                # Restringe /boot a root (evita lectura de credenciales/initrd por usuarios sin privilegios)
                 mountOptions = [ "umask=0077" ];
               };
             };

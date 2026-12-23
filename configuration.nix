@@ -21,6 +21,7 @@
     kernelParams = [ "console=ttyAMA0,115200" ];
   };
 
+  # Swap comprimido en RAM para absorber picos de GC de Java sin desgastar el disco de OCI
   zramSwap.enable = true;
 
   networking = {
@@ -28,10 +29,12 @@
     useDHCP = lib.mkDefault true;
     firewall = {
       enable = true;
+      # Solo SSH aquí; los puertos de Minecraft (25565/24454) y Nginx (80/443) se abren en sus módulos
       allowedTCPPorts = [ 22 ];
     };
   };
 
+  # Host en UTC para logs/timers consistentes; el contenedor de Minecraft usa ART por separado
   time.timeZone = "UTC";
 
   users.users.neit = {
@@ -43,6 +46,7 @@
     ];
   };
 
+  # Acceso sin contraseña aceptable porque SSH solo permite claves públicas y bloquea root
   security.sudo.wheelNeedsPassword = false;
 
   services.openssh = {
@@ -58,6 +62,7 @@
     settings = {
       experimental-features = [ "nix-command" "flakes" ];
       auto-optimise-store = true;
+      # Otorga privilegios equivalentes a root sobre el nix-daemon a @wheel (requerido para deploys remotos)
       trusted-users = [ "root" "@wheel" ];
     };
     # Baja prioridad de CPU/IO para que builds y GC no afecten servicios activos
@@ -86,5 +91,6 @@
     ghostty.terminfo # Terminfo para sesiones SSH desde Ghostty
   ];
 
+  # No cambiar tras el aprovisionamiento inicial; controla defaults de estado histórico en NixOS
   system.stateVersion = "26.11";
 }

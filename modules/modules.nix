@@ -1,3 +1,4 @@
+# Índice central de módulos NixOS del VPS (guide-book.nix es un builder puro, no un módulo NixOS)
 { ... }:
 {
   imports = [

@@ -1,3 +1,5 @@
+# Derivación pura (no es un módulo NixOS) que empaqueta el libro guía Patchouli en un .jar
+# sin código Java (`lowcodefml`). Consumida por minecraft.nix y enlazada por shulkersync.nix.
 { pkgs, serverName ? "Survival NeoForge" }:
 
 let
@@ -8,7 +10,7 @@ let
   files = {
     "pack.mcmeta" = builtins.toJSON {
       pack = {
-        pack_format = 34;
+        pack_format = 34; # Formato de datapack/resourcepack para Minecraft 1.21.1
         description = "Guia ${serverName}";
       };
     };
@@ -25,6 +27,7 @@ let
       i18n = false;
     };
 
+    # Receta sin forma (libro + palo) para que cualquier jugador pueda obtener la guía en survival
     "data/${ns}/recipe/guia_servidor.json" = builtins.toJSON {
       type = "minecraft:crafting_shapeless";
       ingredients = [
@@ -222,6 +225,7 @@ let
     };
   };
 
+  # `lowcodefml` carga solo recursos/datos sin clases Java; `IGNORE_ALL_VERSION` evita rechazar clientes sin este mod
   neoforgeModsToml = ''
     modLoader="lowcodefml"
     loaderVersion="[1,)"
