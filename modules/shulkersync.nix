@@ -30,8 +30,32 @@ let
     minecraft = {
       version = "1.21.1";
       required_java = 21;
-      neoforge_version = "21.1.268";
+      modloader = "neoforge";
+      modloader_version = "21.1.268";
     };
+
+    # Perfiles rápidos escalables para la UI de ShulkerSync (nuevos recursos heredan por categoría o etiqueta `groups`)
+    optional_groups = [
+      {
+        id = "mas-fps";
+        name = "Más FPS";
+        description = "Prioriza fluidez y rendimiento con mods de optimización, sin extras visuales pesados.";
+        include_categories = [
+          "client_mod"
+          "client_config"
+        ];
+      }
+      {
+        id = "mas-realismo";
+        name = "Más realismo";
+        description = "Incluye todos los mods recomendados, animaciones y mejoras visuales/shaders.";
+        include_categories = [
+          "client_mod"
+          "client_visuals"
+          "client_config"
+        ];
+      }
+    ];
 
     paths = {
       mods_dir = "/srv/minecraft-neoforge/mods";

@@ -51,11 +51,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797997717,
-        "narHash": "sha256-N1iVPr9fTP00FnKERFDsj/L6MYTBkaeXjTaQTMFSNBo=",
+        "lastModified": 1798045109,
+        "narHash": "sha256-zccdPIkFsIbVY0q4FevF7eP4zuL4ZhntLBOT8wajV9A=",
         "ref": "refs/heads/main",
-        "rev": "06a8318453575b0c28fda31d33743988ce3dc9f8",
-        "revCount": 4,
+        "rev": "f4c78152b724fd6e6eacf4a8b319af0b25dfcc71",
+        "revCount": 5,
         "type": "git",
         "url": "ssh://git@github.com/lucascirille/shulkersync-manifest-gen.git"
       },
