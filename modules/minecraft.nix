@@ -77,6 +77,7 @@ in
       ENABLE_WHITELIST = "FALSE";
       ENFORCE_WHITELIST = "FALSE";
       ENABLE_COMMAND_BLOCK = "TRUE";
+      SPAWN_PROTECTION = "0"; # El lobby ya se protege con Flan Admin Claim; evita bloquear botones a no-OPs
       ONLINE_MODE = "FALSE";
 
       ICON = "/data/server_icon.jpeg";
