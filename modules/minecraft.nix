@@ -239,6 +239,24 @@ in
       printf 'chatFormat = "%%prefix%%%%username%%%%suffix%% &8› &f%%chatmessage%%"\n' > "$lpc_cfg"
     fi
     ${pkgs.coreutils}/bin/chown 1000:1000 "$lpc_cfg"
+
+    # Mantiene el holograma `teclas` sincronizado con los controles sin conflictos de ShulkerSync
+    holograms_cfg="/srv/minecraft-neoforge/config/eliteholograms/holograms.json"
+    if [ -f "$holograms_cfg" ]; then
+      ${pkgs.jq}/bin/jq '
+        if has("teclas") then
+          .teclas.lines = [
+            "&b✦ &e&lTECLAS ÚTILES &b✦",
+            "&7&m",
+            "&bB &7Mochila &8| &bK &7Artefactos &8| &bM &7Mapa &8| &bI / U &7Marcas",
+            "&bV &7Voz &8| &bBloq Mayús &7Mute &8| &bO &7Grupos &8| &bN &7Apagar",
+            "&b- &7Muertes &8| &bL &7Logros &8| &bR / U &7Recetas (JEI)",
+            "&bH / G &7Caballo SWEM &8| &b; &7Alforjas &8| &bR &7Velas barco"
+          ]
+        else . end
+      ' "$holograms_cfg" > "$holograms_cfg.tmp" && mv "$holograms_cfg.tmp" "$holograms_cfg"
+      ${pkgs.coreutils}/bin/chown 1000:1000 "$holograms_cfg"
+    fi
   '';
 
   # Backup diario en caliente (05:00 UTC = 02:00 ART) con retención de 7 días

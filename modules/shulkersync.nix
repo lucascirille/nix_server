@@ -57,6 +57,160 @@ let
       }
     ];
 
+    # Controles recomendados sin conflictos (aplicados opcionalmente solo en 1ª instalación o como delta incremental)
+    recommended_keybinds = [
+      {
+        key = "key_key.sophisticatedbackpacks.open_backpack";
+        value = "key.keyboard.b";
+        label = "Abrir mochila";
+        group = "Sophisticated Backpacks";
+      }
+      {
+        key = "key_key.sophisticatedbackpacks.inventory_interaction";
+        value = "key.keyboard.c";
+        label = "Interacción directa de mochila";
+        group = "Sophisticated Backpacks";
+      }
+      {
+        key = "key_gui.xaero_open_map";
+        value = "key.keyboard.m";
+        label = "Abrir mapa del mundo";
+        group = "Xaero's World Map";
+      }
+      {
+        key = "key_gui.xaero_enlarge_map";
+        value = "key.keyboard.z";
+        label = "Agrandar minimapa";
+        group = "Xaero's Minimap";
+      }
+      {
+        key = "key_gui.xaero_new_waypoint";
+        value = "key.keyboard.i";
+        label = "Crear marca (waypoint)";
+        group = "Xaero's Minimap";
+      }
+      {
+        key = "key_gui.xaero_waypoints_key";
+        value = "key.keyboard.u";
+        label = "Lista de marcas (waypoints)";
+        group = "Xaero's Minimap";
+      }
+      {
+        key = "key_key.voice_chat";
+        value = "key.keyboard.v";
+        label = "Menú de chat de voz";
+        group = "Simple Voice Chat";
+      }
+      {
+        key = "key_key.mute_microphone";
+        value = "key.keyboard.caps.lock";
+        label = "Mutear micrófono";
+        group = "Simple Voice Chat";
+      }
+      {
+        key = "key_key.disable_voice_chat";
+        value = "key.keyboard.n";
+        label = "Activar / desactivar voz";
+        group = "Simple Voice Chat";
+      }
+      {
+        key = "key_key.voice_chat_group";
+        value = "key.keyboard.o";
+        label = "Grupos de voz";
+        group = "Simple Voice Chat";
+      }
+      {
+        key = "key_key.hide_icons";
+        value = "key.keyboard.f8";
+        label = "Ocultar íconos de voz";
+        group = "Simple Voice Chat";
+      }
+      {
+        key = "key_key.corpse.death_history";
+        value = "key.keyboard.minus";
+        label = "Historial de muertes";
+        group = "Corpse";
+      }
+      {
+        key = "key_key.curios.open.desc";
+        value = "key.keyboard.k";
+        label = "Inventario de artefactos";
+        group = "Curios";
+      }
+      {
+        key = "key_key.swem.horse.increment";
+        value = "key.keyboard.h";
+        label = "Caballo: subir velocidad";
+        group = "SWEM";
+      }
+      {
+        key = "key_key.swem.horse.decrement";
+        value = "key.keyboard.g";
+        label = "Caballo: bajar velocidad";
+        group = "SWEM";
+      }
+      {
+        key = "key_key.swem.horse.toggle_saddlebag_and_bedroll";
+        value = "key.keyboard.semicolon";
+        label = "Caballo: alforjas / cama";
+        group = "SWEM";
+      }
+      {
+        key = "key_key.swem.horse.toggle_tank_controls";
+        value = "key.keyboard.f9";
+        label = "Caballo: modo tanque";
+        group = "SWEM";
+      }
+      {
+        key = "key_key.deeperdarker.boost";
+        value = "key.keyboard.apostrophe";
+        label = "Boost de Elytra";
+        group = "Deeper & Darker";
+      }
+      {
+        key = "key_key.deeperdarker.transmit";
+        value = "key.keyboard.equal";
+        label = "Transmitir sonido";
+        group = "Deeper & Darker";
+      }
+      {
+        key = "key_key.simplytooltips.capture_gif";
+        value = "key.keyboard.unknown";
+        label = "Desactivar captura GIF (libera H)";
+        group = "SimplyTooltips";
+      }
+      {
+        key = "key_key.swem.horse.buck";
+        value = "key.keyboard.unknown";
+        label = "Caballo: corcovear (libera V)";
+        group = "SWEM";
+      }
+      {
+        key = "key_key.swem.horse.bite";
+        value = "key.keyboard.unknown";
+        label = "Caballo: morder (libera Z)";
+        group = "SWEM";
+      }
+      {
+        key = "key_key.swem.horse.stomp";
+        value = "key.keyboard.unknown";
+        label = "Caballo: pisotear (libera C)";
+        group = "SWEM";
+      }
+      {
+        key = "key_key.saveToolbarActivator";
+        value = "key.keyboard.unknown";
+        label = "Guardar hotbar Creative (libera C)";
+        group = "Minecraft";
+      }
+      {
+        key = "key_key.loadToolbarActivator";
+        value = "key.keyboard.unknown";
+        label = "Cargar hotbar Creative (libera X)";
+        group = "Minecraft";
+      }
+    ];
+
     paths = {
       mods_dir = "/srv/minecraft-neoforge/mods";
       hosted_files_dir = "/srv/shulkersync/files";
