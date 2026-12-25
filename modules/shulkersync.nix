@@ -58,156 +58,183 @@ let
     ];
 
     # Controles recomendados sin conflictos (aplicados opcionalmente solo en 1ª instalación o como delta incremental)
+    # `context` declara el ámbito de activación (`world`, `gui`, `mount:<entidad>`) para que el motor automático
+    # solo reubique futuros mods cuando exista un conflicto real en el mismo contexto.
     recommended_keybinds = [
       {
         key = "key_key.sophisticatedbackpacks.open_backpack";
         value = "key.keyboard.b";
         label = "Abrir mochila";
         group = "Sophisticated Backpacks";
+        context = "world";
       }
       {
         key = "key_key.sophisticatedbackpacks.inventory_interaction";
         value = "key.keyboard.c";
         label = "Interacción directa de mochila";
         group = "Sophisticated Backpacks";
+        context = "world";
       }
       {
         key = "key_gui.xaero_open_map";
         value = "key.keyboard.m";
         label = "Abrir mapa del mundo";
         group = "Xaero's World Map";
+        context = "world";
       }
       {
         key = "key_gui.xaero_enlarge_map";
         value = "key.keyboard.z";
         label = "Agrandar minimapa";
         group = "Xaero's Minimap";
+        context = "world";
       }
       {
         key = "key_gui.xaero_new_waypoint";
         value = "key.keyboard.i";
         label = "Crear marca (waypoint)";
         group = "Xaero's Minimap";
+        context = "world";
       }
       {
         key = "key_gui.xaero_waypoints_key";
         value = "key.keyboard.u";
         label = "Lista de marcas (waypoints)";
         group = "Xaero's Minimap";
+        context = "world";
       }
       {
         key = "key_key.voice_chat";
         value = "key.keyboard.v";
         label = "Menú de chat de voz";
         group = "Simple Voice Chat";
+        context = "world";
       }
       {
         key = "key_key.mute_microphone";
         value = "key.keyboard.n";
         label = "Mutear micrófono";
         group = "Simple Voice Chat";
+        context = "world";
       }
       {
         key = "key_key.disable_voice_chat";
         value = "key.keyboard.unknown";
         label = "Desactivar voz (libera N; usar menú V)";
         group = "Simple Voice Chat";
+        context = "world";
       }
       {
         key = "key_key.voice_chat_group";
         value = "key.keyboard.o";
         label = "Grupos de voz";
         group = "Simple Voice Chat";
+        context = "world";
       }
       {
         key = "key_key.hide_icons";
         value = "key.keyboard.f8";
         label = "Ocultar íconos de voz";
         group = "Simple Voice Chat";
+        context = "world";
       }
       {
         key = "key_key.corpse.death_history";
         value = "key.keyboard.minus";
         label = "Historial de muertes";
         group = "Corpse";
+        context = "world";
       }
       {
         key = "key_key.curios.open.desc";
         value = "key.keyboard.k";
         label = "Inventario de artefactos";
         group = "Curios";
+        context = "world";
       }
       {
         key = "key_key.swem.horse.increment";
         value = "key.keyboard.h";
         label = "Caballo: subir velocidad";
         group = "SWEM";
+        context = "mount:horse";
       }
       {
         key = "key_key.swem.horse.decrement";
         value = "key.keyboard.g";
         label = "Caballo: bajar velocidad";
         group = "SWEM";
+        context = "mount:horse";
       }
       {
         key = "key_key.swem.horse.toggle_saddlebag_and_bedroll";
         value = "key.keyboard.semicolon";
         label = "Caballo: alforjas / cama";
         group = "SWEM";
+        context = "mount:horse";
       }
       {
         key = "key_key.swem.horse.toggle_tank_controls";
         value = "key.keyboard.f9";
         label = "Caballo: modo tanque";
         group = "SWEM";
+        context = "mount:horse";
       }
       {
         key = "key_key.deeperdarker.boost";
         value = "key.keyboard.apostrophe";
         label = "Boost de Elytra";
         group = "Deeper & Darker";
+        context = "world";
       }
       {
         key = "key_key.deeperdarker.transmit";
         value = "key.keyboard.equal";
         label = "Transmitir sonido";
         group = "Deeper & Darker";
+        context = "world";
       }
       {
         key = "key_key.simplytooltips.capture_gif";
         value = "key.keyboard.unknown";
         label = "Desactivar captura GIF (libera H)";
         group = "SimplyTooltips";
+        context = "gui";
       }
       {
         key = "key_key.swem.horse.buck";
         value = "key.keyboard.unknown";
         label = "Caballo: corcovear (libera V)";
         group = "SWEM";
+        context = "mount:horse";
       }
       {
         key = "key_key.swem.horse.bite";
         value = "key.keyboard.unknown";
         label = "Caballo: morder (libera Z)";
         group = "SWEM";
+        context = "mount:horse";
       }
       {
         key = "key_key.swem.horse.stomp";
         value = "key.keyboard.unknown";
         label = "Caballo: pisotear (libera C)";
         group = "SWEM";
+        context = "mount:horse";
       }
       {
         key = "key_key.saveToolbarActivator";
         value = "key.keyboard.unknown";
         label = "Guardar hotbar Creative (libera C)";
         group = "Minecraft";
+        context = "world";
       }
       {
         key = "key_key.loadToolbarActivator";
         value = "key.keyboard.unknown";
         label = "Cargar hotbar Creative (libera X)";
         group = "Minecraft";
+        context = "world";
       }
     ];
 
@@ -227,6 +254,15 @@ let
       unresolved_policy = "fail";
       allow_empty_mods = false;
       verify_curseforge_cdn_head = true;
+    };
+
+    # Resolución automática de conflictos de teclas sensible al contexto (escanea mods locales + client_extras 1 vez por hash).
+    # Opcional: si agregás `gemini_api_key` a secrets/secrets.yaml y lo pasás como GEMINI_API_KEY en el EnvironmentFile,
+    # usará Gemini Flash 1 sola vez por tecla nueva conflictiva; sin la clave funciona 100% determinista con heurísticas.
+    keybinds = {
+      auto_resolve = true;
+      scan_client_extras = true;
+      ai_model = "gemini-2.5-flash";
     };
 
     # Overrides de lado cuando los metadatos de Modrinth/CurseForge son ambiguos: evita enviar mods server-only a los clientes
