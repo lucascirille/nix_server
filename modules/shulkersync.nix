@@ -103,14 +103,14 @@ let
       }
       {
         key = "key_key.mute_microphone";
-        value = "key.keyboard.caps.lock";
+        value = "key.keyboard.n";
         label = "Mutear micrófono";
         group = "Simple Voice Chat";
       }
       {
         key = "key_key.disable_voice_chat";
-        value = "key.keyboard.n";
-        label = "Activar / desactivar voz";
+        value = "key.keyboard.unknown";
+        label = "Desactivar voz (libera N; usar menú V)";
         group = "Simple Voice Chat";
       }
       {

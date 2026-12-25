@@ -65,7 +65,7 @@ let
         {
           type = "patchouli:text";
           title = "Teclas Clave";
-          text = "$(l)Mochila, Artefactos y Mapas:$()$(br)• $(3)B$() — Abrir mochila · $(3)K$() — Artefactos$(br)• $(3)M$() — Mapa · $(3)Z$() — Agrandar minimapa$(br)• $(3)I$() — Crear marca · $(3)U$() — Lista de marcas$(br2)$(l)Voz y Utilidades:$()$(br)• $(3)V$() — Menú voz · $(3)O$() — Grupos$(br)• $(3)Bloq Mayús$() — Mutear mic · $(3)N$() — Apagar voz$(br)• $(3)-$() — Historial de muertes$(br)• $(3)R / U$() — Recetas y usos (JEI)";
+          text = "$(l)Mochila, Artefactos y Mapas:$()$(br)• $(3)B$() — Abrir mochila · $(3)K$() — Artefactos$(br)• $(3)M$() — Mapa · $(3)Z$() — Agrandar minimapa$(br)• $(3)I$() — Crear marca · $(3)U$() — Lista de marcas$(br2)$(l)Voz y Utilidades:$()$(br)• $(3)V$() — Menú voz · $(3)N$() — Mutear mic$(br)• $(3)O$() — Grupos de voz$(br)• $(3)-$() — Historial de muertes$(br)• $(3)R / U$() — Recetas y usos (JEI)";
         }
       ];
     };

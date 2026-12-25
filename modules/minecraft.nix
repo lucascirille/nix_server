@@ -249,7 +249,7 @@ in
             "&b✦ &e&lTECLAS ÚTILES &b✦",
             "&7&m",
             "&bB &7Mochila &8| &bK &7Artefactos &8| &bM &7Mapa &8| &bI / U &7Marcas",
-            "&bV &7Voz &8| &bBloq Mayús &7Mute &8| &bO &7Grupos &8| &bN &7Apagar",
+            "&bV &7Voz &8| &bN &7Mutear mic &8| &bO &7Grupos",
             "&b- &7Muertes &8| &bL &7Logros &8| &bR / U &7Recetas (JEI)",
             "&bH / G &7Caballo SWEM &8| &b; &7Alforjas &8| &bR &7Velas barco"
           ]
