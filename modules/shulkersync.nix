@@ -339,10 +339,13 @@ in
 
   environment.etc."shulkersync-manifest-gen/config.toml".source = manifestGenConfig;
 
-  # Secreto CF_API_KEY renderizado en /run/secrets/rendered (fuera de /nix/store), solo legible por neit
+  # Secretos CF_API_KEY y GEMINI_API_KEY renderizados en /run/secrets/rendered (fuera de /nix/store), solo legibles por neit
+  sops.secrets.gemini_api_key = { };
+
   sops.templates."shulkersync-manifest-gen.env" = {
     content = ''
       CF_API_KEY=${config.sops.placeholder.minecraft_cf_api_key}
+      GEMINI_API_KEY=${config.sops.placeholder.gemini_api_key}
     '';
     owner = "neit";
     group = "nginx";
