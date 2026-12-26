@@ -113,11 +113,20 @@ in
         "elite-holograms:WoHufWTq"            # 1.3.0
         "patchouli:BIogJv2D"                  # 1.21.1-93
 
+        # Bromas y social (server-side)
+        "server-side-trolling:b8rJD1W5"       # 1.0.0 (comandos de broma OP)
+        "message-arrows:7V0hf28A"             # 1.0.2 (flechas/tridentes con mensajes flotantes)
+        "any-hat:mO7Yo5T3"                    # 3.0.6 (/trigger hat)
+        "sit-anywhere:4yjZB5K0"               # 3.1.0 (sentarse en bloques/escaleras)
+        "tnt-throw:VTXTijfH"                  # 1.0.8 (lanzar TNT encendida)
+
         # HUD, QoL y supervivencia
         "mezzconfig:sCHar43R"                 # 0.7.5 (dep JEI)
         "jei:Eynzc0hl"                        # 19.76.1.484
         "jade:j3kLnyzH"                       # 15.11.0
         "appleskin:uAKA6Laj"                  # 3.0.9
+        "xaeros-minimap:irjR7dHk"             # 26.6.0 (tracking global de jugadores + sync de mundo)
+        "xaeros-world-map:SnQ4SoDe"           # 1.47.0 (tracking global de jugadores en mapa completo)
         "corpse:SElnDbg1"                     # 1.1.22
         "curios:8lywiRts"                     # 9.6.1
         "sophisticated-core:MeaGiakb"         # 1.5.51.2541
@@ -239,6 +248,20 @@ in
       printf 'chatFormat = "%%prefix%%%%username%%%%suffix%% &8› &f%%chatmessage%%"\n' > "$lpc_cfg"
     fi
     ${pkgs.coreutils}/bin/chown 1000:1000 "$lpc_cfg"
+
+    # Habilita tracking global de jugadores a cualquier distancia en XaeroLib (Minimap 26.x + World Map 1.47+)
+    ${pkgs.coreutils}/bin/install -d -m 0755 -o 1000 -g 1000 /srv/minecraft-neoforge/config/xaero
+    xaero_cfg="/srv/minecraft-neoforge/config/xaero/common.cfg"
+    if [ -f "$xaero_cfg" ]; then
+      if ${pkgs.gnugrep}/bin/grep -qE '^[[:space:]]*everyone_tracks_everyone[[:space:]]*=' "$xaero_cfg"; then
+        ${pkgs.gnused}/bin/sed -i 's/^[[:space:]]*everyone_tracks_everyone[[:space:]]*=.*/everyone_tracks_everyone = true/' "$xaero_cfg"
+      else
+        printf '\neveryone_tracks_everyone = true\n' >> "$xaero_cfg"
+      fi
+    else
+      printf 'everyone_tracks_everyone = true\n' > "$xaero_cfg"
+    fi
+    ${pkgs.coreutils}/bin/chown 1000:1000 "$xaero_cfg"
 
     # Mantiene el holograma `teclas` sincronizado con los controles sin conflictos de ShulkerSync
     holograms_cfg="/srv/minecraft-neoforge/config/eliteholograms/holograms.json"

@@ -285,6 +285,11 @@ let
       "lpcmod*" = "server";
       "EliteHolograms*" = "server";
       "LuckPerms*" = "server";
+      "serverside_trolling*" = "server";
+      "message-arrows*" = "server";
+      "any-hat*" = "server";
+      "sit-anywhere*" = "server";
+      "tnt-throw*" = "server";
       "DungeonsAriseSevenSeas*" = "server";
       "tidal-towns*" = "server";
       "Yungs*" = "server";
@@ -312,22 +317,10 @@ let
         target_dir = "resourcepacks";
         category = "client_visuals";
       }
-      # Mods recomendados del cliente (rendimiento y mapas)
+      # Mods recomendados del cliente (rendimiento; Xaero's Minimap y World Map ahora se sincronizan desde el servidor)
       {
         source = "modrinth";
         version_id = "npJ9iftz"; # Sodium 0.8.15
-        target_dir = "mods";
-        category = "client_mod";
-      }
-      {
-        source = "modrinth";
-        version_id = "irjR7dHk"; # Xaero's Minimap 26.6.0
-        target_dir = "mods";
-        category = "client_mod";
-      }
-      {
-        source = "modrinth";
-        version_id = "SnQ4SoDe"; # Xaero's World Map 1.47.0
         target_dir = "mods";
         category = "client_mod";
       }
