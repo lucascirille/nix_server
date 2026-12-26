@@ -250,8 +250,9 @@ in
     ${pkgs.coreutils}/bin/chown 1000:1000 "$lpc_cfg"
 
     # Habilita tracking global de jugadores a cualquier distancia en XaeroLib (Minimap 26.x + World Map 1.47+)
-    ${pkgs.coreutils}/bin/install -d -m 0755 -o 1000 -g 1000 /srv/minecraft-neoforge/config/xaero
-    xaero_cfg="/srv/minecraft-neoforge/config/xaero/common.cfg"
+    ${pkgs.coreutils}/bin/install -d -m 0755 -o 1000 -g 1000 /srv/minecraft-neoforge/config/xaero/lib
+    rm -f /srv/minecraft-neoforge/config/xaero/common.cfg
+    xaero_cfg="/srv/minecraft-neoforge/config/xaero/lib/common.cfg"
     if [ -f "$xaero_cfg" ]; then
       if ${pkgs.gnugrep}/bin/grep -qE '^[[:space:]]*everyone_tracks_everyone[[:space:]]*=' "$xaero_cfg"; then
         ${pkgs.gnused}/bin/sed -i 's/^[[:space:]]*everyone_tracks_everyone[[:space:]]*=.*/everyone_tracks_everyone = true/' "$xaero_cfg"
