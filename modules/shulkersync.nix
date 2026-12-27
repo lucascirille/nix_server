@@ -33,7 +33,6 @@ let
       "servers.dat"
       "config/voicechat/voicechat-client.properties"
       "config/iris.properties"
-      "config/sodiumdynamiclights-client.toml"
     ];
 
     server = {
