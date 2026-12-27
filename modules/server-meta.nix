@@ -36,5 +36,45 @@ in
       default = "losdolobu.duckdns.org";
       description = "Dominio/DNS público del servidor (usado por Nginx, ACME, manifest y servers.dat).";
     };
+
+    # Recursos del contenedor de Minecraft (ajustar en `configuration.nix` al escalar el VPS)
+    resources = {
+      cpus = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 3;
+        description = "Cantidad máxima de vCPUs asignadas al contenedor mc-neoforge.";
+      };
+
+      containerMemoryGb = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 12;
+        description = "Techo de RAM del contenedor Podman en GB (dejar margen para JVM off-heap + SO del host).";
+      };
+
+      jvmHeapGb = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 10;
+        description = "Heap JVM (-Xmx/-Xms) en GB; debe ser menor que containerMemoryGb (recomendado ~2 GB menos).";
+      };
+
+      viewDistance = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 10;
+        description = "VIEW_DISTANCE del servidor de Minecraft.";
+      };
+
+      simulationDistance = lib.mkOption {
+        type = lib.types.ints.positive;
+        default = 6;
+        description = "SIMULATION_DISTANCE del servidor de Minecraft.";
+      };
+    };
   };
+
+  config.assertions = [
+    {
+      assertion = config.neit.server.resources.jvmHeapGb < config.neit.server.resources.containerMemoryGb;
+      message = "neit.server.resources.jvmHeapGb debe ser estrictamente menor que containerMemoryGb para dejar margen off-heap a la JVM.";
+    }
+  ];
 }

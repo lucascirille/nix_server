@@ -9,6 +9,12 @@ let
   guideBookJar = import ./guide-book.nix {
     inherit pkgs serverName;
   };
+  # Config inicial de Iris para preseleccionar Complementary Shaders - Reimagined en perfiles con shaders
+  irisPropertiesContent = ''
+    enableShaders=true
+    shaderPack=ComplementaryReimagined_r5.10.1.zip
+  '';
+  irisPropertiesFile = pkgs.writeText "iris.properties" irisPropertiesContent;
   manifestGenPkg = shulkersync-manifest-gen.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   tomlFormat = pkgs.formats.toml { };
@@ -18,6 +24,7 @@ let
       "options.txt"
       "servers.dat"
       "config/voicechat/voicechat-client.properties"
+      "config/iris.properties"
     ];
 
     server = {
@@ -39,7 +46,7 @@ let
       {
         id = "mas-fps";
         name = "Más FPS";
-        description = "Prioriza fluidez y rendimiento con mods de optimización, sin extras visuales pesados.";
+        description = "Prioriza fluidez y rendimiento (Sodium + luces dinámicas), sin shaders ni extras visuales pesados.";
         include_categories = [
           "client_mod"
           "client_config"
@@ -48,7 +55,17 @@ let
       {
         id = "mas-realismo";
         name = "Más realismo";
-        description = "Incluye todos los mods recomendados, animaciones y mejoras visuales/shaders.";
+        description = "Animaciones, estética Vanilla+ (Better Leaves + Vanilla Experience+) y shaders (Complementary Reimagined + alternativa MakeUp Ultra Fast).";
+        include_categories = [
+          "client_mod"
+          "client_visuals"
+          "client_config"
+        ];
+      }
+      {
+        id = "ultra";
+        name = "Ultra (Horizonte lejano)";
+        description = "Todo lo de Más realismo + Distant Horizons sincronizado con el servidor para ver a gran distancia.";
         include_categories = [
           "client_mod"
           "client_visuals"
@@ -271,7 +288,6 @@ let
       "Chunky*" = "server";
       "servercore*" = "server";
       "alternate_current*" = "server";
-      "resourcefulconfig*" = "server";
       "structure_layout_optimizer*" = "server";
       "krypton_fnp*" = "server";
       "Clumps*" = "server";
@@ -289,7 +305,10 @@ let
       "message-arrows*" = "server";
       "any-hat*" = "server";
       "sit-anywhere*" = "server";
-      "tnt-throw*" = "server";
+      "FallingTree*" = "server";
+      "rightclickharvest*" = "server";
+      "healingcampfire*" = "server";
+      "Amplified_Nether*" = "server";
       "DungeonsAriseSevenSeas*" = "server";
       "tidal-towns*" = "server";
       "Yungs*" = "server";
@@ -317,12 +336,91 @@ let
         target_dir = "resourcepacks";
         category = "client_visuals";
       }
-      # Mods recomendados del cliente (rendimiento; Xaero's Minimap y World Map ahora se sincronizan desde el servidor)
+      {
+        source = "modrinth";
+        version_id = "w4ReEpuG"; # Motschen's Better Leaves 9.6
+        target_dir = "resourcepacks";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "GZpaavBa"; # Vanilla Experience+ v2.1
+        target_dir = "resourcepacks";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "3vhUYQHK"; # Explosive Enhancement (NeoForge) 2.0.1
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "KduFYu4t"; # Iris 1.8.14-beta.1 (nativo para Sodium 0.8.x + compat DH)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "fokAwHpM"; # Complementary Shaders - Reimagined r5.10.1 (preseleccionado vía iris.properties)
+        target_dir = "shaderpacks";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "lmC9ppNR"; # MakeUp - Ultra Fast 9.6b (alternativa liviana en shaderpacks/)
+        target_dir = "shaderpacks";
+        category = "client_visuals";
+      }
+      # Mods recomendados del cliente (rendimiento y luces dinámicas; Xaero's Minimap y World Map se sincronizan desde el servidor)
       {
         source = "modrinth";
         version_id = "npJ9iftz"; # Sodium 0.8.15
         target_dir = "mods";
         category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "flCfuOlo"; # Sodium Options API 2.2.0 (dep Sodium Dynamic Lights)
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "fqFbbxlH"; # TxniLib 2.1.0 (dep Sodium Dynamic Lights)
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "4cI3bWuZ"; # Sodium Dynamic Lights 2.0.2
+        target_dir = "mods";
+        category = "client_mod";
+      }
+    ];
+
+    # Overrides manuales:
+    # - Distant Horizons: corre en el servidor para generar LODs, pero es opcional en clientes (solo perfil `ultra`)
+    # - config/iris.properties: activa Complementary Shaders - Reimagined automáticamente en perfiles con shaders (protegido en preserve_files)
+    manual_files = [
+      {
+        path = "mods/DistantHorizons-3.5.0-1.21.1-fabric-neoforge.jar";
+        url = "https://cdn.modrinth.com/data/uCdwusMi/versions/tEprc6zx/DistantHorizons-3.5.0-1.21.1-fabric-neoforge.jar";
+        hash = "0d939a77f8431c2c609617633b13c7fd9bc407c2a1c5fd73b8362e55c64705544e7bd2d0944f5c2069fce7cd081f7334f4e5a231cdc5cdaf156b7420e83e130b";
+        hash_format = "sha512";
+        size = 30336220;
+        side = "both";
+        category = "client_visuals";
+        groups = [ "ultra" ];
+      }
+      {
+        path = "config/iris.properties";
+        url = "https://${domain}/files/iris.properties";
+        hash = builtins.hashString "sha256" irisPropertiesContent;
+        hash_format = "sha256";
+        size = builtins.stringLength irisPropertiesContent;
+        side = "client";
+        category = "client_visuals";
       }
     ];
   };
@@ -358,6 +456,7 @@ in
     "d /srv/shulkersync/files/client_shaders 2755 neit nginx -"
     "d /srv/shulkersync/files/client_mods 2755 neit nginx -"
     "L+ /srv/shulkersync/files/neit-guide-1.0.0.jar - - - - ${guideBookJar}"
+    "L+ /srv/shulkersync/files/iris.properties - - - - ${irisPropertiesFile}"
   ];
 
   systemd.services.shulkersync-manifest-gen = {
@@ -372,6 +471,7 @@ in
     restartTriggers = [
       manifestGenConfig
       guideBookJar
+      irisPropertiesFile
     ];
 
     # Evita bucles infinitos de reintentos si falla Modrinth/CurseForge o falta una clave

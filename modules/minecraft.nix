@@ -4,6 +4,7 @@ let
     inherit pkgs;
     serverName = config.neit.server.name;
   };
+  res = config.neit.server.resources;
 in
 {
   sops.secrets.minecraft_cf_api_key = { };
@@ -40,10 +41,10 @@ in
       "/srv/minecraft-neoforge:/data"
     ];
 
-    # 8 GB de techo al contenedor vs 6 GB de heap JVM: deja ~2 GB para off-heap, metaspace y SO
+    # Techo de recursos del contenedor parametrizado desde `neit.server.resources` (deja margen para off-heap, metaspace y SO)
     extraOptions = [
-      "--memory=8g"
-      "--cpus=2"
+      "--memory=${toString res.containerMemoryGb}g"
+      "--cpus=${toString res.cpus}"
     ];
 
     # Secreto renderizado en /run/secrets/rendered (fuera de /data y de /nix/store)
@@ -58,11 +59,11 @@ in
       VERSION = "1.21.1";
       NEOFORGE_VERSION = "21.1.268";
 
-      # Ajuste para Oracle Cloud Ampere ARM64 (2 vCPU, 12 GB RAM)
-      MEMORY = "6G";
+      # Recursos parametrizados desde `neit.server.resources` en `configuration.nix`
+      MEMORY = "${toString res.jvmHeapGb}G";
       USE_AIKAR_FLAGS = "TRUE";
-      VIEW_DISTANCE = "8";
-      SIMULATION_DISTANCE = "6";
+      VIEW_DISTANCE = toString res.viewDistance;
+      SIMULATION_DISTANCE = toString res.simulationDistance;
       NETWORK_COMPRESSION_THRESHOLD = "512";
       ALLOW_FLIGHT = "TRUE"; # Evita kicks falsos al montar dragones/barcos/entidades con mods
 
@@ -118,7 +119,11 @@ in
         "message-arrows:7V0hf28A"             # 1.0.2 (flechas/tridentes con mensajes flotantes)
         "any-hat:mO7Yo5T3"                    # 3.0.6 (/trigger hat)
         "sit-anywhere:4yjZB5K0"               # 3.1.0 (sentarse en bloques/escaleras)
-        "tnt-throw:VTXTijfH"                  # 1.0.8 (lanzar TNT encendida)
+        "fallingtree:wxGXaJMA"                # 1.21.1.11 (tala de árboles con tiempo escalado)
+        "jamlib:n6UM6TcS"                     # 1.3.6 (dep RightClickHarvest)
+        "rightclickharvest:HyE2GtVg"          # 4.7.2 (cosecha y replantado con clic derecho)
+        "collective:KbNtpjar"                 # 9.8 (dep Healing Campfire)
+        "healing-campfire:G45nphok"           # 7.2 (fogatas curativas)
 
         # HUD, QoL y supervivencia
         "mezzconfig:sCHar43R"                 # 0.7.5 (dep JEI)
@@ -127,13 +132,21 @@ in
         "appleskin:uAKA6Laj"                  # 3.0.9
         "xaeros-minimap:irjR7dHk"             # 26.6.0 (tracking global de jugadores + sync de mundo)
         "xaeros-world-map:SnQ4SoDe"           # 1.47.0 (tracking global de jugadores en mapa completo)
+        "distanthorizons:tEprc6zx"            # 3.5.0 (LODs server-side; opcional en clientes vía perfil Ultra)
         "corpse:SElnDbg1"                     # 1.1.22
         "curios:8lywiRts"                     # 9.6.1
         "sophisticated-core:MeaGiakb"         # 1.5.51.2541
         "sophisticated-backpacks:vhkbiwCN"    # 3.26.27.2292
+        "farmers-delight:XTVZDOol"            # 1.3.4 (cocina y granja)
+        "balm:b9HO7oBA"                       # 21.0.68 (dep Waystones + TrashSlot)
+        "waystones:EpHwPiaA"                  # 21.1.48 (teletransporte con obeliscos)
+        "trashslot:HY8Ybozd"                  # 21.1.11 (papelera en inventario)
 
         # Estructuras, aventura, barcos, armas y jefes
-        "geckolib:k7D9pAsm"                   # 4.9.6 (SWEM + Aquamirae)
+        "geckolib:k7D9pAsm"                   # 4.9.6 (SWEM + Aquamirae + Enderman Overhaul)
+        "resourceful-lib:x99nCLTm"            # 3.0.12 (dep Enderman Overhaul)
+        "enderman-overhaul:TH9YXp9r"          # 2.0.3 (endermen por bioma)
+        "amplified-nether:agiByWs3"           # 1.2.16 (Nether amplificado de 256 bloques)
         "small-ships:2iLK0Wz6"                # 2.0.2
         "when-dungeons-arise-seven-seas:erk04BGa" # 1.0.4
         "tidal-towns:ahvrY85Y"                # 2.0
@@ -181,6 +194,8 @@ in
     # Instala/actualiza el libro guía Patchouli del servidor en mods/
     ${pkgs.coreutils}/bin/install -d -m 0755 -o 1000 -g 1000 /srv/minecraft-neoforge/mods
     ${pkgs.coreutils}/bin/install -m 0644 -o 1000 -g 1000 ${guideBookJar} /srv/minecraft-neoforge/mods/neit-guide-1.0.0.jar
+    # Limpia tnt-throw (roto en 1.21.1: rompe el tag #minecraft:load de Any Hat / Sit Anywhere / Message Arrows)
+    rm -f /srv/minecraft-neoforge/mods/tnt-throw-*.jar
 
     # Reduce carga de CPU en aldeanos atrapados y ajusta view/simulation distance dinámicamente según TPS
     cfg="/srv/minecraft-neoforge/config/servercore/config.yml"
@@ -263,6 +278,18 @@ in
       printf 'everyone_tracks_everyone = true\n' > "$xaero_cfg"
     fi
     ${pkgs.coreutils}/bin/chown 1000:1000 "$xaero_cfg"
+
+    # FallingTree: modo INSTANTANEOUS con tiempo de tala escalado según tamaño del árbol
+    ft_cfg="/srv/minecraft-neoforge/config/fallingtree.json"
+    if [ -f "$ft_cfg" ]; then
+      ${pkgs.jq}/bin/jq '
+        .trees.breakMode = "INSTANTANEOUS" |
+        .tools.speedMultiplicand = 0.5
+      ' "$ft_cfg" > "$ft_cfg.tmp" && mv "$ft_cfg.tmp" "$ft_cfg"
+    else
+      printf '{"trees":{"breakMode":"INSTANTANEOUS"},"tools":{"speedMultiplicand":0.5}}\n' > "$ft_cfg"
+    fi
+    ${pkgs.coreutils}/bin/chown 1000:1000 "$ft_cfg"
 
     # Mantiene el holograma `teclas` sincronizado con los controles sin conflictos de ShulkerSync
     holograms_cfg="/srv/minecraft-neoforge/config/eliteholograms/holograms.json"
