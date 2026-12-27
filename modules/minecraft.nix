@@ -308,6 +308,16 @@ in
       ${pkgs.coreutils}/bin/chown 1000:1000 "$dh_cfg"
     fi
 
+    # Lootr: impide romper cofres de loot en survival (solo en creativo agachado) y los protege de explosiones
+    lootr_cfg="/srv/minecraft-neoforge/config/lootr-common.toml"
+    if [ -f "$lootr_cfg" ]; then
+      ${pkgs.gnused}/bin/sed -i \
+        -e 's/^\([[:space:]]*disable_break[[:space:]]*=[[:space:]]*\)[a-z]*/\1true/' \
+        -e 's/^\([[:space:]]*blast_resistant[[:space:]]*=[[:space:]]*\)[a-z]*/\1true/' \
+        "$lootr_cfg"
+      ${pkgs.coreutils}/bin/chown 1000:1000 "$lootr_cfg"
+    fi
+
     # Mantiene el holograma `teclas` sincronizado con los controles sin conflictos de ShulkerSync
     holograms_cfg="/srv/minecraft-neoforge/config/eliteholograms/holograms.json"
     if [ -f "$holograms_cfg" ]; then
