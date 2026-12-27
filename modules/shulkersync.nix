@@ -9,12 +9,6 @@ let
   guideBookJar = import ./guide-book.nix {
     inherit pkgs serverName;
   };
-  # Config inicial de Iris para preseleccionar Complementary Shaders - Reimagined en el perfil Ultra
-  irisPropertiesContent = ''
-    enableShaders=true
-    shaderPack=ComplementaryReimagined_r5.10.1.zip
-  '';
-  irisPropertiesFile = pkgs.writeText "iris.properties" irisPropertiesContent;
 
   # Config inicial de Sodium Dynamic Lights: habilita luces dinámicas (incluye antorchas tiradas con Q) en todos los perfiles
   dynamicLightsConfigContent = ''
@@ -450,10 +444,10 @@ let
       }
     ];
 
-    # Overrides manuales (todos protegidos en `preserve_files` salvo DH):
+    # Overrides manuales:
     # - Distant Horizons: corre en el servidor para LODs, opcional en clientes (solo perfil `ultra`)
-    # - config/iris.properties: activa Complementary Shaders - Reimagined automáticamente en perfil `ultra`
     # - config/sodiumdynamiclights-client.toml: activa luces dinámicas (y antorchas tiradas) por defecto en todos los perfiles
+    # (El shader activo de Iris en `config/iris.properties` lo gestiona el desplegable de ShulkerSync cliente)
     manual_files = [
       {
         path = "mods/DistantHorizons-3.5.0-1.21.1-fabric-neoforge.jar";
@@ -462,16 +456,6 @@ let
         hash_format = "sha512";
         size = 30336220;
         side = "both";
-        category = "client_visuals";
-        groups = [ "ultra" ];
-      }
-      {
-        path = "config/iris.properties";
-        url = "https://${domain}/files/iris.properties";
-        hash = builtins.hashString "sha256" irisPropertiesContent;
-        hash_format = "sha256";
-        size = builtins.stringLength irisPropertiesContent;
-        side = "client";
         category = "client_visuals";
         groups = [ "ultra" ];
       }
@@ -518,7 +502,6 @@ in
     "d /srv/shulkersync/files/client_shaders 2755 neit nginx -"
     "d /srv/shulkersync/files/client_mods 2755 neit nginx -"
     "L+ /srv/shulkersync/files/neit-guide-1.0.0.jar - - - - ${guideBookJar}"
-    "L+ /srv/shulkersync/files/iris.properties - - - - ${irisPropertiesFile}"
     "L+ /srv/shulkersync/files/sodiumdynamiclights-client.toml - - - - ${dynamicLightsConfigFile}"
   ];
 
@@ -534,7 +517,6 @@ in
     restartTriggers = [
       manifestGenConfig
       guideBookJar
-      irisPropertiesFile
       dynamicLightsConfigFile
     ];
 
