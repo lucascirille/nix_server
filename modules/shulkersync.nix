@@ -9,12 +9,26 @@ let
   guideBookJar = import ./guide-book.nix {
     inherit pkgs serverName;
   };
-  # Config inicial de Iris para preseleccionar Complementary Shaders - Reimagined en perfiles con shaders
+  # Config inicial de Iris para preseleccionar Complementary Shaders - Reimagined en el perfil Ultra
   irisPropertiesContent = ''
     enableShaders=true
     shaderPack=ComplementaryReimagined_r5.10.1.zip
   '';
   irisPropertiesFile = pkgs.writeText "iris.properties" irisPropertiesContent;
+
+  # Config inicial de Sodium Dynamic Lights: habilita luces dinámicas (incluye antorchas tiradas con Q) en todos los perfiles
+  dynamicLightsConfigContent = ''
+    [sodiumdynamiclights]
+    	mode = "FAST"
+    	entities = true
+    	self = true
+    	block_entities = true
+    	water_sensitive_check = true
+    	tnt = "SIMPLE"
+    	creeper = "SIMPLE"
+  '';
+  dynamicLightsConfigFile = pkgs.writeText "sodiumdynamiclights-client.toml" dynamicLightsConfigContent;
+
   manifestGenPkg = shulkersync-manifest-gen.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   tomlFormat = pkgs.formats.toml { };
@@ -25,6 +39,7 @@ let
       "servers.dat"
       "config/voicechat/voicechat-client.properties"
       "config/iris.properties"
+      "config/sodiumdynamiclights-client.toml"
     ];
 
     server = {
@@ -55,7 +70,7 @@ let
       {
         id = "mas-realismo";
         name = "Más realismo";
-        description = "Animaciones, estética Vanilla+ (Better Leaves + Vanilla Experience+) y shaders (Complementary Reimagined + alternativa MakeUp Ultra Fast).";
+        description = "Animaciones (FreshAnimations), estética Vanilla+ (Better Leaves + Vanilla Experience+) y explosiones mejoradas, sin shaders ni Distant Horizons.";
         include_categories = [
           "client_mod"
           "client_visuals"
@@ -64,8 +79,8 @@ let
       }
       {
         id = "ultra";
-        name = "Ultra (Horizonte lejano)";
-        description = "Todo lo de Más realismo + Distant Horizons sincronizado con el servidor para ver a gran distancia.";
+        name = "Ultra (Shaders + Horizonte)";
+        description = "Todo lo de Más realismo + Iris, Complementary Shaders - Reimagined (con MakeUp como alternativa) y Distant Horizons.";
         include_categories = [
           "client_mod"
           "client_visuals"
@@ -285,10 +300,10 @@ let
       public_base_url = "https://${domain}";
     };
 
-    # Política fail-safe: espera 5s de inactividad, aborta ante mods sin resolver o mods_dir vacío y valida fallback CDN con HEAD
+    # Política fail-safe: espera 15s de inactividad (da margen a descargas grandes), aborta ante mods sin resolver y valida CDN con HEAD
     behavior = {
-      settle_secs = 5;
-      max_settle_secs = 60;
+      settle_secs = 15;
+      max_settle_secs = 90;
       unresolved_policy = "fail";
       allow_empty_mods = false;
       verify_curseforge_cdn_head = true;
@@ -377,23 +392,26 @@ let
       }
       {
         source = "modrinth";
-        version_id = "KduFYu4t"; # Iris 1.8.14-beta.1 (nativo para Sodium 0.8.x + compat DH)
+        version_id = "KduFYu4t"; # Iris 1.8.14-beta.1 (nativo para Sodium 0.8.x + compat DH; solo perfil Ultra)
         target_dir = "mods";
         category = "client_visuals";
+        groups = [ "ultra" ];
       }
       {
         source = "modrinth";
-        version_id = "fokAwHpM"; # Complementary Shaders - Reimagined r5.10.1 (preseleccionado vía iris.properties)
+        version_id = "fokAwHpM"; # Complementary Shaders - Reimagined r5.10.1 (preseleccionado vía iris.properties; solo perfil Ultra)
         target_dir = "shaderpacks";
         category = "client_visuals";
+        groups = [ "ultra" ];
       }
       {
         source = "modrinth";
-        version_id = "lmC9ppNR"; # MakeUp - Ultra Fast 9.6b (alternativa liviana en shaderpacks/)
+        version_id = "lmC9ppNR"; # MakeUp - Ultra Fast 9.6b (alternativa liviana en shaderpacks/; solo perfil Ultra)
         target_dir = "shaderpacks";
         category = "client_visuals";
+        groups = [ "ultra" ];
       }
-      # Mods recomendados del cliente (rendimiento y luces dinámicas; Xaero's Minimap y World Map se sincronizan desde el servidor)
+      # Mods recomendados del cliente (rendimiento, luces dinámicas y QoL; Xaero's Minimap y World Map se sincronizan desde el servidor)
       {
         source = "modrinth";
         version_id = "npJ9iftz"; # Sodium 0.8.15
@@ -418,11 +436,24 @@ let
         target_dir = "mods";
         category = "client_mod";
       }
+      {
+        source = "modrinth";
+        version_id = "a9Bd2vYa"; # Xaero's Minimap & Waystones Compatibility 1.0.1
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "9I21YYxf"; # Mouse Tweaks 2.26.1
+        target_dir = "mods";
+        category = "client_mod";
+      }
     ];
 
-    # Overrides manuales:
-    # - Distant Horizons: corre en el servidor para generar LODs, pero es opcional en clientes (solo perfil `ultra`)
-    # - config/iris.properties: activa Complementary Shaders - Reimagined automáticamente en perfiles con shaders (protegido en preserve_files)
+    # Overrides manuales (todos protegidos en `preserve_files` salvo DH):
+    # - Distant Horizons: corre en el servidor para LODs, opcional en clientes (solo perfil `ultra`)
+    # - config/iris.properties: activa Complementary Shaders - Reimagined automáticamente en perfil `ultra`
+    # - config/sodiumdynamiclights-client.toml: activa luces dinámicas (y antorchas tiradas) por defecto en todos los perfiles
     manual_files = [
       {
         path = "mods/DistantHorizons-3.5.0-1.21.1-fabric-neoforge.jar";
@@ -442,6 +473,16 @@ let
         size = builtins.stringLength irisPropertiesContent;
         side = "client";
         category = "client_visuals";
+        groups = [ "ultra" ];
+      }
+      {
+        path = "config/sodiumdynamiclights-client.toml";
+        url = "https://${domain}/files/sodiumdynamiclights-client.toml";
+        hash = builtins.hashString "sha256" dynamicLightsConfigContent;
+        hash_format = "sha256";
+        size = builtins.stringLength dynamicLightsConfigContent;
+        side = "client";
+        category = "client_config";
       }
     ];
   };
@@ -478,6 +519,7 @@ in
     "d /srv/shulkersync/files/client_mods 2755 neit nginx -"
     "L+ /srv/shulkersync/files/neit-guide-1.0.0.jar - - - - ${guideBookJar}"
     "L+ /srv/shulkersync/files/iris.properties - - - - ${irisPropertiesFile}"
+    "L+ /srv/shulkersync/files/sodiumdynamiclights-client.toml - - - - ${dynamicLightsConfigFile}"
   ];
 
   systemd.services.shulkersync-manifest-gen = {
@@ -493,6 +535,7 @@ in
       manifestGenConfig
       guideBookJar
       irisPropertiesFile
+      dynamicLightsConfigFile
     ];
 
     # Evita bucles infinitos de reintentos si falla Modrinth/CurseForge o falta una clave

@@ -60,12 +60,31 @@ let
         {
           type = "patchouli:text";
           title = "Comandos del Servidor";
-          text = "$(l)Cuenta (DirectAuth):$()$(br)• /register <clave> <clave>$(br)• /login <clave>$(br2)$(l)Viaje (Essentials):$()$(br)• /sethome y /home$(br)• /spawn y /warps$(br)• /tpa <jugador> y /tpaaccept$(br)• /ec (ender chest) y /craft$(br)• /essentials (ver tu lista)";
+          text = "$(l)Cuenta (DirectAuth):$()$(br)• /register <clave> <clave>$(br)• /login <clave>$(br2)$(l)Viaje y Social:$()$(br)• /sethome, /home, /spawn, /warps$(br)• /tpa <jugador> y /tpaaccept$(br)• /ec (ender chest) y /craft$(br)• /trigger hat (ítem en la cabeza)$(br)• /trigger sit (sentarse donde estés)";
         }
         {
           type = "patchouli:text";
           title = "Teclas Clave";
-          text = "$(l)Mochila, Artefactos y Mapas:$()$(br)• $(3)B$() — Abrir mochila · $(3)K$() — Artefactos$(br)• $(3)M$() — Mapa · $(3)Z$() — Agrandar minimapa$(br)• $(3)I$() — Crear marca · $(3)U$() — Lista de marcas$(br2)$(l)Voz y Utilidades:$()$(br)• $(3)V$() — Menú voz · $(3)N$() — Mutear mic$(br)• $(3)O$() — Grupos de voz$(br)• $(3)-$() — Historial de muertes$(br)• $(3)R / U$() — Recetas y usos (JEI)";
+          text = "$(l)Mochila, Artefactos y Mapas:$()$(br)• $(3)B$() — Mochila · $(3)K$() — Artefactos$(br)• $(3)M$() — Mapa · $(3)Z$() — Agrandar minimapa$(br)• $(3)I$() — Crear marca · $(3)U$() — Lista de marcas$(br2)$(l)Voz, Shaders y Utilidades:$()$(br)• $(3)V$() — Voz · $(3)N$() — Mutear · $(3)O$() — Grupos$(br)• $(3)F10$() — Prender/apagar shaders$(br)• $(3)-$() — Historial de muertes$(br)• $(3)R / U$() — Recetas y usos (JEI)";
+        }
+      ];
+    };
+
+    "assets/${ns}/patchouli_books/${bookId}/en_us/entries/primeros_pasos/mejoras_supervivencia.json" = builtins.toJSON {
+      name = "Cocina, Granja y Viaje";
+      icon = "minecraft:campfire";
+      category = "${ns}:primeros_pasos";
+      sortnum = 3;
+      pages = [
+        {
+          type = "patchouli:text";
+          title = "Granja, Tala y Campamento";
+          text = "• $(6)Farmer's Delight:$() buscá $(l)@farmersdelight$() en JEI para cocinar comidas con buffs en olla y tabla de cortar.$(br)• $(3)RightClickHarvest:$() cosechá y replantá cultivos con clic derecho.$(br)• $(3)FallingTree:$() talá árboles enteros (tarda según el tamaño).$(br)• $(a)Healing Campfire:$() descansar cerca de una fogata te cura.";
+        }
+        {
+          type = "patchouli:text";
+          title = "Waystones, Lootr y Extras";
+          text = "• $(5)Waystones:$() activá obeliscos en aldeas o crafteá los tuyos para viajar entre bases usando XP (se marcan solos en el mapa).$(br)• $(6)Lootr:$() los cofres de dungeons dan botín individual a cada jugador.$(br)• $(3)TrashSlot:$() papelera integrada en tu inventario.$(br)• $(3)Flechas con mensaje:$() renombrá una flecha en yunque y clavala para dejar un cartel flotante.";
         }
       ];
     };
@@ -197,29 +216,48 @@ let
       ];
     };
 
-    # --- CATEGORÍA 6: Camino al End ---
+    # --- CATEGORÍA 6: Dimensiones y Eventos ---
     "assets/${ns}/patchouli_books/${bookId}/en_us/categories/camino_al_end.json" = builtins.toJSON {
-      name = "6. Camino al End y Post-End";
-      description = "Los 12 Ojos únicos de End Remastered y la dimensión Otherside (Deeper and Darker).";
+      name = "6. Dimensiones y Eventos";
+      description = "End Remastered, The Otherside, Twilight Forest, The Bumblezone y eventos lunares.";
       icon = "minecraft:ender_eye";
       sortnum = 6;
     };
 
     "assets/${ns}/patchouli_books/${bookId}/en_us/entries/camino_al_end/end_y_otherside.json" = builtins.toJSON {
-      name = "12 Ojos y The Otherside";
+      name = "End, Nether y Otherside";
       icon = "minecraft:echo_shard";
       category = "${ns}:camino_al_end";
       sortnum = 1;
       pages = [
         {
           type = "patchouli:text";
-          title = "End Remastered";
-          text = "El portal del End $(l)no se abre$() con ojos de Ender normales:$(br2)• Tenés que recolectar $(6)12 Ojos únicos$() distintos explorando el mundo (océanos, barcos, templos, Nether, jefes y aldeanos).$(br)• Buscá $(l)@endrem$() en JEI para ver todos los ojos y pistas de dónde sale cada uno.";
+          title = "End Remastered y Nether";
+          text = "El portal del End $(l)no se abre$() con ojos de Ender normales:$(br2)• Recolectá $(6)12 Ojos únicos$() distintos (buscá $(l)@endrem$() en JEI).$(br)• $(c)Amplified Nether:$() el Nether tiene el doble de altura (256 bloques).$(br)• $(5)Enderman Overhaul:$() nuevos endermen por bioma con perlas especiales.";
         }
         {
           type = "patchouli:text";
           title = "Deeper and Darker";
           text = "Desafío post-Warden / end-game:$(br2)1. Encontrá una Ancient City y derrotá al $(c)Warden$() para conseguir el $(5)Heart of the Deep$().$(br)2. Limpiá las venas de Sculk del marco gigante central y usá el corazón para abrir el portal a $(l)The Otherside$().$(br)3. Ahí podrás conseguir armadura y herramientas de Warden.";
+        }
+      ];
+    };
+
+    "assets/${ns}/patchouli_books/${bookId}/en_us/entries/camino_al_end/nuevas_dimensiones.json" = builtins.toJSON {
+      name = "Twilight, Bumblezone y Lunas";
+      icon = "minecraft:honeycomb";
+      category = "${ns}:camino_al_end";
+      sortnum = 2;
+      pages = [
+        {
+          type = "patchouli:text";
+          title = "Twilight Forest y Bumblezone";
+          text = "• $(a)The Twilight Forest:$() hacé un pozo 2×2 de agua rodeado de flores y tirá un $(b)Diamante$() para abrir el portal. Progresión individual de jefes (Naga, Lich, Hydra, Reina de las Nieves).$(br2)• $(6)The Bumblezone:$() tirá una $(5)Ender Pearl$() adentro de una colmena de abejas para entrar a la dimensión gigante de la Reina Abeja.";
+        }
+        {
+          type = "patchouli:text";
+          title = "Eventos Lunares";
+          text = "$(l)Enhanced Celestials:$() algunas noches son especiales:$(br2)• $(c)Blood Moon:$() no se puede dormir y salen más mobs (ideal para defender la base en grupo).$(br)• $(6)Harvest Moon:$() las cosechas rinden el doble.$(br)• $(b)Blue Moon:$() suerte aumentada para todos.";
         }
       ];
     };

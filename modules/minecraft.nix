@@ -141,12 +141,17 @@ in
         "balm:b9HO7oBA"                       # 21.0.68 (dep Waystones + TrashSlot)
         "waystones:EpHwPiaA"                  # 21.1.48 (teletransporte con obeliscos)
         "trashslot:HY8Ybozd"                  # 21.1.11 (papelera en inventario)
+        "lootr:ptToQiRD"                      # 1.11.38.128 (cofres individuales por jugador en dungeons)
 
         # Estructuras, aventura, barcos, armas y jefes
         "geckolib:k7D9pAsm"                   # 4.9.6 (SWEM + Aquamirae + Enderman Overhaul)
-        "resourceful-lib:x99nCLTm"            # 3.0.12 (dep Enderman Overhaul)
+        "resourceful-lib:x99nCLTm"            # 3.0.12 (dep Enderman Overhaul + Bumblezone)
         "enderman-overhaul:TH9YXp9r"          # 2.0.3 (endermen por bioma)
         "amplified-nether:agiByWs3"           # 1.2.16 (Nether amplificado de 256 bloques)
+        "the-bumblezone:vFO7yT81"             # 7.20.5 (dimensión colmena gigante)
+        "corgilib:Za7PInLk"                   # 5.0.0.10 (dep Enhanced Celestials)
+        "data-anchor:WwTx4TaQ"                # 2.0.0.18 (dep Enhanced Celestials)
+        "enhanced-celestials:bPhEKzZO"        # 6.0.2.6 (Blood Moon, Harvest Moon, Blue Moon)
         "small-ships:2iLK0Wz6"                # 2.0.2
         "when-dungeons-arise-seven-seas:erk04BGa" # 1.0.4
         "tidal-towns:ahvrY85Y"                # 2.0
@@ -174,6 +179,7 @@ in
         "iceandfire-ce:10404828"              # IceAndFireCE 2.2.3
         "uranus:10400162"                     # uranus 3.0
         "jupiter:7738312"                     # jupiter 2.3.7
+        "the-twilight-forest:7797302"         # twilightforest 4.8.3345 (dimensión clásica de jefes)
       ];
 
       # Descargas directas:
@@ -291,6 +297,17 @@ in
     fi
     ${pkgs.coreutils}/bin/chown 1000:1000 "$ft_cfg"
 
+    # Distant Horizons (server-side): acota radio de LODs a 2048 bloques (128 chunks) para proteger TPS y disco
+    dh_cfg="/srv/minecraft-neoforge/config/DistantHorizons.toml"
+    if [ -f "$dh_cfg" ]; then
+      ${pkgs.gnused}/bin/sed -i \
+        -e 's/^\([[:space:]]*maxSyncOnLoadRequestDistance[[:space:]]*=[[:space:]]*\)[0-9]*/\12048/' \
+        -e 's/^\([[:space:]]*maxGenerationRequestDistance[[:space:]]*=[[:space:]]*\)[0-9]*/\12048/' \
+        -e 's/^\([[:space:]]*lodChunkRenderDistanceRadius[[:space:]]*=[[:space:]]*\)[0-9]*/\1128/' \
+        "$dh_cfg"
+      ${pkgs.coreutils}/bin/chown 1000:1000 "$dh_cfg"
+    fi
+
     # Mantiene el holograma `teclas` sincronizado con los controles sin conflictos de ShulkerSync
     holograms_cfg="/srv/minecraft-neoforge/config/eliteholograms/holograms.json"
     if [ -f "$holograms_cfg" ]; then
@@ -300,7 +317,7 @@ in
             "&b✦ &e&lTECLAS ÚTILES &b✦",
             "&7&m",
             "&bB &7Mochila &8| &bK &7Artefactos &8| &bM &7Mapa &8| &bI / U &7Marcas",
-            "&bV &7Voz &8| &bN &7Mutear mic &8| &bO &7Grupos",
+            "&bV &7Voz &8| &bN &7Mutear mic &8| &bO &7Grupos &8| &bF10 &7Shaders",
             "&b- &7Muertes &8| &bL &7Logros &8| &bR / U &7Recetas (JEI)",
             "&bH / G &7Caballo SWEM &8| &b; &7Alforjas &8| &bR &7Velas barco"
           ]
