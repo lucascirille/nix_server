@@ -23,6 +23,16 @@ let
   '';
   dynamicLightsConfigFile = pkgs.writeText "sodiumdynamiclights-client.toml" dynamicLightsConfigContent;
 
+  # Config de traducciones de Enhanced Celestials 2: evita los avisos `/ecc translate config` y `/ecc translate contribute`
+  ec2TranslationsConfigContent = ''
+    {
+      "Translation_Mode": "AUTOMATIC",
+      "Prompt_Language_When_Translation_Incomplete": false,
+      "override_existing_translations": false
+    }
+  '';
+  ec2TranslationsConfigFile = pkgs.writeText "ec2-translations.json" ec2TranslationsConfigContent;
+
   manifestGenPkg = shulkersync-manifest-gen.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   tomlFormat = pkgs.formats.toml { };
@@ -33,6 +43,7 @@ let
       "servers.dat"
       "config/voicechat/voicechat-client.properties"
       "config/iris.properties"
+      "config/DistantHorizons.toml"
     ];
 
     server = {
@@ -453,7 +464,8 @@ let
     # Overrides manuales:
     # - Distant Horizons: corre en el servidor para LODs, opcional en clientes (solo perfil `ultra`)
     # - config/sodiumdynamiclights-client.toml: activa luces dinámicas (y antorchas tiradas) por defecto en todos los perfiles
-    # (El shader activo de Iris en `config/iris.properties` lo gestiona el desplegable de ShulkerSync cliente)
+    # - config/enhancedcelestials2core/translations.json: obligatorio en todos los clientes (oculta `/ecc translate config`)
+    # (El shader activo de Iris en `config/iris.properties` y `config/DistantHorizons.toml` los gestiona ShulkerSync cliente)
     manual_files = [
       {
         path = "mods/DistantHorizons-3.5.0-1.21.1-fabric-neoforge.jar";
@@ -473,6 +485,15 @@ let
         size = builtins.stringLength dynamicLightsConfigContent;
         side = "client";
         category = "client_config";
+      }
+      {
+        path = "config/enhancedcelestials2core/translations.json";
+        url = "https://${domain}/files/ec2-translations.json";
+        hash = builtins.hashString "sha256" ec2TranslationsConfigContent;
+        hash_format = "sha256";
+        size = builtins.stringLength ec2TranslationsConfigContent;
+        side = "client";
+        category = "required";
       }
     ];
   };
@@ -509,6 +530,7 @@ in
     "d /srv/shulkersync/files/client_mods 2755 neit nginx -"
     "L+ /srv/shulkersync/files/neit-guide-1.0.0.jar - - - - ${guideBookJar}"
     "L+ /srv/shulkersync/files/sodiumdynamiclights-client.toml - - - - ${dynamicLightsConfigFile}"
+    "L+ /srv/shulkersync/files/ec2-translations.json - - - - ${ec2TranslationsConfigFile}"
   ];
 
   systemd.services.shulkersync-manifest-gen = {
@@ -524,6 +546,7 @@ in
       manifestGenConfig
       guideBookJar
       dynamicLightsConfigFile
+      ec2TranslationsConfigFile
     ];
 
     # Evita bucles infinitos de reintentos si falla Modrinth/CurseForge o falta una clave
