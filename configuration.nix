@@ -4,13 +4,12 @@
   neit.server = {
     name = "Survival NeoForge";
     dns = "losdolobu.duckdns.org";
-    # Capacidad actual: Oracle Cloud Ampere ARM64 (3 vCPU, 18 GB RAM).
-    # Sugerido al escalar a 4 vCPU / 24 GB: cpus = 4; containerMemoryGb = 16; jvmHeapGb = 12; viewDistance = 12; simulationDistance = 6;
+    # Capacidad actual: Oracle Cloud Ampere ARM64 (4 vCPU, 24 GB RAM).
     resources = {
-      cpus = 3;
-      containerMemoryGb = 12;
-      jvmHeapGb = 10;
-      viewDistance = 10;
+      cpus = 4;
+      containerMemoryGb = 16;
+      jvmHeapGb = 12;
+      viewDistance = 12;
       simulationDistance = 6;
     };
   };
