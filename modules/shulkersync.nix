@@ -253,6 +253,27 @@ let
         group = "Minecraft";
         context = "world";
       }
+      {
+        key = "key_iris.keybind.toggleShaders";
+        value = "key.keyboard.f10";
+        label = "Activar/desactivar shaders";
+        group = "Iris";
+        context = "world";
+      }
+      {
+        key = "key_iris.keybind.reload";
+        value = "key.keyboard.unknown";
+        label = "Recargar shaders (libera R para velas/dragón)";
+        group = "Iris";
+        context = "world";
+      }
+      {
+        key = "key_iris.keybind.shaderPackSelection";
+        value = "key.keyboard.unknown";
+        label = "Menú de shaders (libera O; usar Opciones de video)";
+        group = "Iris";
+        context = "world";
+      }
     ];
 
     paths = {
