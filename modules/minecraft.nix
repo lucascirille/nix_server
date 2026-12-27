@@ -149,9 +149,10 @@ in
         "enderman-overhaul:TH9YXp9r"          # 2.0.3 (endermen por bioma)
         "amplified-nether:agiByWs3"           # 1.2.16 (Nether amplificado de 256 bloques)
         "the-bumblezone:vFO7yT81"             # 7.20.5 (dimensión colmena gigante)
-        "corgilib:Za7PInLk"                   # 5.0.0.10 (dep Enhanced Celestials)
-        "data-anchor:WwTx4TaQ"                # 2.0.0.18 (dep Enhanced Celestials)
-        "enhanced-celestials:bPhEKzZO"        # 6.0.2.6 (Blood Moon, Harvest Moon, Blue Moon)
+        "corgilib:Za7PInLk"                   # 5.0.0.10 (dep Enhanced Celestials 2)
+        "data-anchor:WwTx4TaQ"                # 2.0.0.18 (dep Enhanced Celestials 2)
+        "enhanced-celestials-2-core:b5tyRnjL" # 2.0.3.4 (motor de eventos lunares)
+        "enhanced-celestials-2-default-lunar-events:oqNjcnKK" # 2.0.1.4 (Blood/Harvest/Blue Moon)
         "small-ships:2iLK0Wz6"                # 2.0.2
         "when-dungeons-arise-seven-seas:erk04BGa" # 1.0.4
         "tidal-towns:ahvrY85Y"                # 2.0
@@ -200,8 +201,9 @@ in
     # Instala/actualiza el libro guía Patchouli del servidor en mods/
     ${pkgs.coreutils}/bin/install -d -m 0755 -o 1000 -g 1000 /srv/minecraft-neoforge/mods
     ${pkgs.coreutils}/bin/install -m 0644 -o 1000 -g 1000 ${guideBookJar} /srv/minecraft-neoforge/mods/neit-guide-1.0.0.jar
-    # Limpia tnt-throw (roto en 1.21.1: rompe el tag #minecraft:load de Any Hat / Sit Anywhere / Message Arrows)
+    # Limpia mods retirados/reemplazados (tnt-throw roto en 1.21.1; Enhanced Celestials v1 incompatible con v2)
     rm -f /srv/minecraft-neoforge/mods/tnt-throw-*.jar
+    rm -f /srv/minecraft-neoforge/mods/Enhanced-Celestials-NeoForge-*.jar
 
     # Reduce carga de CPU en aldeanos atrapados y ajusta view/simulation distance dinámicamente según TPS
     cfg="/srv/minecraft-neoforge/config/servercore/config.yml"
@@ -285,15 +287,15 @@ in
     fi
     ${pkgs.coreutils}/bin/chown 1000:1000 "$xaero_cfg"
 
-    # FallingTree: modo INSTANTANEOUS con tiempo de tala escalado según tamaño del árbol
+    # FallingTree: modo SHIFT_DOWN (el árbol baja bloque por bloque al talar la base)
     ft_cfg="/srv/minecraft-neoforge/config/fallingtree.json"
     if [ -f "$ft_cfg" ]; then
       ${pkgs.jq}/bin/jq '
-        .trees.breakMode = "INSTANTANEOUS" |
-        .tools.speedMultiplicand = 0.5
+        .trees.breakMode = "SHIFT_DOWN" |
+        .tools.speedMultiplicand = 0.0
       ' "$ft_cfg" > "$ft_cfg.tmp" && mv "$ft_cfg.tmp" "$ft_cfg"
     else
-      printf '{"trees":{"breakMode":"INSTANTANEOUS"},"tools":{"speedMultiplicand":0.5}}\n' > "$ft_cfg"
+      printf '{"trees":{"breakMode":"SHIFT_DOWN"},"tools":{"speedMultiplicand":0.0}}\n' > "$ft_cfg"
     fi
     ${pkgs.coreutils}/bin/chown 1000:1000 "$ft_cfg"
 

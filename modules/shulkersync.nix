@@ -393,6 +393,13 @@ let
       }
       {
         source = "modrinth";
+        version_id = "YySsQkKF"; # Enhanced Celestials 2: Shader Support 2.0.0.4 (colores lunares con Iris/Sodium 0.8; solo perfil Ultra)
+        target_dir = "mods";
+        category = "client_visuals";
+        groups = [ "ultra" ];
+      }
+      {
+        source = "modrinth";
         version_id = "fokAwHpM"; # Complementary Shaders - Reimagined r5.10.1 (preseleccionado vía iris.properties; solo perfil Ultra)
         target_dir = "shaderpacks";
         category = "client_visuals";
