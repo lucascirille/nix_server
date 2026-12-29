@@ -320,6 +320,16 @@ in
       ${pkgs.coreutils}/bin/chown 1000:1000 "$lootr_cfg"
     fi
 
+    # DirectAuth: da 5 minutos para autenticarse (evita kicks en PCs lentas cargando chunks/shaders) y mensajes en español
+    da_cfg="/srv/minecraft-neoforge/world/serverconfig/DirectAuth-config.json"
+    if [ -f "$da_cfg" ]; then
+      ${pkgs.jq}/bin/jq '
+        .loginTimeout = 300 |
+        .language = "es"
+      ' "$da_cfg" > "$da_cfg.tmp" && mv "$da_cfg.tmp" "$da_cfg"
+      ${pkgs.coreutils}/bin/chown 1000:1000 "$da_cfg"
+    fi
+
     # Mantiene el holograma `teclas` sincronizado con los controles sin conflictos de ShulkerSync
     holograms_cfg="/srv/minecraft-neoforge/config/eliteholograms/holograms.json"
     if [ -f "$holograms_cfg" ]; then
