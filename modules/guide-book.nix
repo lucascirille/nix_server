@@ -79,7 +79,7 @@ let
         {
           type = "patchouli:text";
           title = "Granja, Tala y Campamento";
-          text = "• $(6)Farmer's Delight:$() buscá $(l)@farmersdelight$() en JEI para cocinar comidas con buffs en olla y tabla de cortar.$(br)• $(3)RightClickHarvest:$() cosechá y replantá cultivos con clic derecho.$(br)• $(3)FallingTree:$() talá árboles enteros (tarda según el tamaño).$(br)• $(a)Healing Campfire:$() descansar cerca de una fogata te cura.";
+          text = "• $(6)Farmer's Delight:$() buscá $(l)@farmersdelight$() en JEI para cocinar comidas con buffs en olla y tabla de cortar.$(br)• $(3)RightClickHarvest:$() cosechá y replantá cultivos con clic derecho.$(br)• $(3)FallingTree:$() al talar la base, el árbol baja bloque por bloque.$(br)• $(a)Healing Campfire:$() descansar cerca de una fogata te cura.";
         }
         {
           type = "patchouli:text";
