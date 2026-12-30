@@ -482,13 +482,19 @@ let
       }
       {
         source = "modrinth";
-        version_id = "HC1XRKGD"; # FreshAnimations v1.11.2
+        version_id = "Mhvuk1Hn"; # FreshAnimations v1.11.3
         target_dir = "resourcepacks";
         category = "client_visuals";
       }
       {
         source = "modrinth";
         version_id = "vrCmJytA"; # Fresh Animations: All Extensions v1.10.3 (Details, Emissive, Objects, Quivers, Spiders, Creepers)
+        target_dir = "resourcepacks";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "jRAsb6KQ"; # Better Lanterns v1.2 (1.21.1, modelos 3D de faroles y cadenas)
         target_dir = "resourcepacks";
         category = "client_visuals";
       }

@@ -86,7 +86,8 @@ Todos van declarados en `side_overrides = { ... = "server"; }` en `modules/shulk
 | **Subtle Effects** | `1.15.3` | `1Cj3QYAu` | Partículas sutiles en antorchas, agua, fuego y golpes (reutiliza `Fzzy Config`). |
 | **Not Enough Animations** + **3D Skin Layers** | `1.12.8` / `1.12.0` | `wu7rqD9A` · `OoBtZ9io` | Animaciones realistas en 3ª persona (comer, remar, mapas) y relieve 3D en skins. |
 | **Better Third Person** | `1.9.0` | `aG5y4JUQ` | Cámara libre 360° en 3ª persona (muy cómoda al montar caballos SWEM o dragones). |
-| **Fresh Animations: All Extensions** *(resourcepack)* | `1.10.3` | `vrCmJytA` | Pack oficial todo-en-uno de FreshLX (`Details`, `Emissive`, `Objects`, `Quivers`, `Spiders`, `Creepers`) nativo `1.21.1`. ShulkerSync lo ordena automáticamente encima de `FreshAnimations`. |
+| **Fresh Animations: All Extensions** *(resourcepack)* | `1.10.3` | `vrCmJytA` | Pack oficial todo-en-uno de FreshLX (`Details`, `Emissive`, `Objects`, `Quivers`, `Spiders`, `Creepers`) nativo `1.21.1` (junto a `FreshAnimations v1.11.3` `Mhvuk1Hn`). ShulkerSync lo ordena automáticamente encima de `FreshAnimations`. |
+| **Better Lanterns** *(resourcepack)* | `1.2 (1.21.1)` | `jRAsb6KQ` | Modelos 3D detallados para faroles y cadenas, nativo `1.21.1` (se apila limpio con `Vanilla Experience+` y `Better Leaves`). |
 
 ### Perfil `Ultra (Shaders + Horizonte)` *(PCs gama media-alta/alta)*
 - **Preset optimizado de Complementary (`shaderpacks/ComplementaryReimagined_r5.10.1.zip.txt`):** sombras, nubes y reflejos en calidad Baja-Media (`=1`), sombras de entidades y FXAA desactivados (`=-1`), iluminación de cuevas mejorada (`200`) y auroras activas (`2`). Permite correr Complementary fluido incluso en GPUs gama media.
@@ -122,7 +123,7 @@ Todos van declarados en `side_overrides = { ... = "server"; }` en `modules/shulk
 | **Better Villages** (`3.3.1`) | `Library Ferret` (`4.0.0`) | Duplica y choca estéticamente con **`Towns and Towers`** + **`Tidal Towns`**, sumando una librería extra solo para este mod. |
 | **Wakes Reforged** (`1.4.2`) | — | En Modrinth figura como `server = required` (no es client-only puro). Ponerlo opcional en `Más realismo` rompería el login de `Más FPS`, y hacerlo obligatorio sumaría carga innecesaria a PCs gama baja. |
 | **Eating Animation** (`6.0.1`) | — | Solo está en CurseForge para `1.21.0` (no en Modrinth `1.21.1` para `client_extras`). Además `Not Enough Animations` ya anima la comida en 3ª persona. |
-| **Resourcepacks rotos de `Downloads/minecraft`** (`Stay True 1.21.5`, `staytrue 1.19`, `FreshAnimations 1.20` y `26.1+`, `Better Lanterns 26.4`, `xali's Books Fix 1.21.5`) | — | Marcados como incompatibles por el propio Minecraft `1.21.1`. Ya distribuimos `FreshAnimations v1.11.2`, `Vanilla Experience+ v2.1` y `Motschen's Better Leaves 9.6` nativos de `1.21.1`. |
+| **Resourcepacks incompatibles o sin CIT en `1.21.1`** (`Stay True 1.21.5`, `staytrue 1.19`, `FreshAnimations 26.1+`, `Better Lanterns 26.4`, `xali's Enchanted Books` / `Potions`) | — | Versiones de otra rama o dependientes de OptiFine CIT (no soportado en `1.21.1` vanilla/NeoForge sin Sinytra Connector). Ya distribuimos `FreshAnimations v1.11.3`, `FA+All_Extensions v1.10.3`, `Better Lanterns v1.2`, `Vanilla Experience+ v2.1` y `Motschen's Better Leaves 9.6` nativos de `1.21.1`. |
 | **Librerías huérfanas** (`GroovyModLoader`) | — | No tiene ningún mod consumidor en el Plan v2.0 *(Cobweb y Prometheus pasaron a Parte 1 como dependencias de `Soul Fire'd`)*. |
 
 ---
