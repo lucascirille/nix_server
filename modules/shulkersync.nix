@@ -33,6 +33,61 @@ let
   '';
   ec2TranslationsConfigFile = pkgs.writeText "ec2-translations.json" ec2TranslationsConfigContent;
 
+  # Preset optimizado de Complementary Shaders - Reimagined para perfil Ultra (Baja-Media equilibrada para mejor FPS)
+  complementaryPresetContent = ''
+    AURORA_CONDITION=2
+    AURORA_STYLE_DEFINE=2
+    BLOCK_REFLECT_QUALITY=1
+    CAVE_LIGHTING=200
+    CLOUD_QUALITY=1
+    ENTITY_SHADOW=-1
+    FXAA_DEFINE=-1
+    LIGHTSHAFT_QUALI_DEFINE=1
+    SHADOW_QUALITY=1
+    WATER_REFLECT_QUALITY=1
+  '';
+  complementaryPresetFile = pkgs.writeText "ComplementaryReimagined_r5.10.1.zip.txt" complementaryPresetContent;
+
+  # Config limpia de BetterF3 (rescatada de Downloads/minecraft): muestra solo FPS, coords, bioma/dimensión y RAM/GPU
+  betterF3ConfigContent = ''
+    general = {disable_mod = false, hide_bossbar = true, shadow_text = true, auto_start = false, animationSpeed = 1.0, always_show_ping = false, hide_debug_crosshair = false, background_color = 1867534416, space_modules = false, always_show_profiler = false, animations = true, fontScale = 1.0, hide_sidebar = true, always_show_tps = false}
+    [[modules_right]]
+    	name = "system"
+    	name_color = 16755200
+    	value_color = 5636095
+    	lines = {opengl_version = false, allocation_rate = true, display = false, java_version = false, gpu_driver = false, memory_usage = true, allocated_memory = true, cpu = false, gpu_utilization = true, time = true, gpu = false}
+    	enabled = true
+
+    [[modules_left]]
+    	name = "minecraft"
+    	name_color = 10506797
+    	value_color = 43520
+    	lines = {minecraft = true}
+    	enabled = true
+    [[modules_left]]
+    	color_high = 5635925
+    	color_med = 16777045
+    	name = "fps"
+    	lines = {fps = true}
+    	enabled = true
+    	color_low = 16733525
+    [[modules_left]]
+    	color_x = 16733525
+    	color_y = 5635925
+    	color_z = 5636095
+    	name = "coords"
+    	name_color = 16733525
+    	lines = {chunk_coords = false, player_coords = false, block_coords = true, absolute_velocity = false, velocity = false, chunk_relative_coords = false, horizontal_velocity = false}
+    	enabled = true
+    [[modules_left]]
+    	name = "location"
+    	name_color = 43520
+    	value_color = 5636095
+    	lines = {light = false, biome = true, rotation = false, facing = true, slime_chunk = false, local_difficulty = false, day_ticks = false, days_played = true, dimension = true, highest_block = false, highest_block_server = false, light_server = false}
+    	enabled = true
+  '';
+  betterF3ConfigFile = pkgs.writeText "betterf3.toml" betterF3ConfigContent;
+
   manifestGenPkg = shulkersync-manifest-gen.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   tomlFormat = pkgs.formats.toml { };
@@ -65,7 +120,7 @@ let
       {
         id = "mas-fps";
         name = "Más FPS";
-        description = "Prioriza fluidez y rendimiento (Sodium + luces dinámicas), sin shaders ni extras visuales pesados.";
+        description = "Ideal para PCs gama baja: Sodium + Entity Culling + ImmediatelyFast + Sodium Extra + luces dinámicas, sin shaders ni audio/efectos pesados.";
         include_categories = [
           "client_mod"
           "client_config"
@@ -74,7 +129,7 @@ let
       {
         id = "mas-realismo";
         name = "Más realismo";
-        description = "Animaciones (FreshAnimations), estética Vanilla+ (Better Leaves + Vanilla Experience+) y explosiones mejoradas, sin shaders ni Distant Horizons.";
+        description = "Todo lo de Más FPS + audio inmersivo (Sound Physics con Voice Chat, AmbientSounds, pisadas), animaciones, hojas cayendo y Vanilla+, sin shaders ni Distant Horizons.";
         include_categories = [
           "client_mod"
           "client_visuals"
@@ -84,7 +139,7 @@ let
       {
         id = "ultra";
         name = "Ultra (Shaders + Horizonte)";
-        description = "Todo lo de Más realismo + Iris, Complementary Shaders - Reimagined (con MakeUp como alternativa) y Distant Horizons.";
+        description = "Todo lo de Más realismo + Iris, Complementary Shaders - Reimagined (con preset optimizado y MakeUp como alternativa) y Distant Horizons.";
         include_categories = [
           "client_mod"
           "client_visuals"
@@ -293,6 +348,55 @@ let
         group = "Iris";
         context = "world";
       }
+      {
+        key = "key_key.ok_zoomer.zoom";
+        value = "key.keyboard.x";
+        label = "Zoom (libera C para mochila)";
+        group = "OK Zoomer";
+        context = "world";
+      }
+      {
+        key = "key_key.presencefootsteps.settings";
+        value = "key.keyboard.unknown";
+        label = "Opciones de pisadas (libera F10 para shaders)";
+        group = "Presence Footsteps";
+        context = "world";
+      }
+      {
+        key = "key_key.cataclysm.ability";
+        value = "key.keyboard.j";
+        label = "Habilidad de arma (libera V para voz)";
+        group = "Cataclysm";
+        context = "world";
+      }
+      {
+        key = "key_key.cataclysm.helmet_ability";
+        value = "key.keyboard.left.bracket";
+        label = "Habilidad de casco (libera C para mochila)";
+        group = "Cataclysm";
+        context = "world";
+      }
+      {
+        key = "key_key.cataclysm.chestplate_ability";
+        value = "key.keyboard.y";
+        label = "Habilidad de pechera";
+        group = "Cataclysm";
+        context = "world";
+      }
+      {
+        key = "key_key.cataclysm.boots_ability";
+        value = "key.keyboard.right.bracket";
+        label = "Habilidad de botas (libera V para voz)";
+        group = "Cataclysm";
+        context = "world";
+      }
+      {
+        key = "key_supplementaries.keybind.quiver";
+        value = "key.keyboard.backslash";
+        label = "Carcaj de flechas (libera V para voz)";
+        group = "Supplementaries";
+        context = "world";
+      }
     ];
 
     paths = {
@@ -348,7 +452,13 @@ let
       "FallingTree*" = "server";
       "rightclickharvest*" = "server";
       "healingcampfire*" = "server";
-      "Amplified_Nether*" = "server";
+      "Incendium*" = "server";
+      "lithostitched*" = "server";
+      "Terralith*" = "server";
+      "tectonic*" = "server";
+      "Nullscape*" = "server";
+      "cristellib*" = "server";
+      "t_and_t*" = "server";
       "DungeonsAriseSevenSeas*" = "server";
       "tidal-towns*" = "server";
       "Yungs*" = "server";
@@ -357,7 +467,7 @@ let
     };
 
     client_extras = [
-      # Mejoras visuales y de realismo (EMF + ETF + FreshAnimations juntos como un solo paquete)
+      # Mejoras visuales, audio inmersivo y realismo (perfil `Más realismo` y `Ultra`)
       {
         source = "modrinth";
         version_id = "u8G9bycc"; # Entity Model Features 3.3.17 (requerido por FreshAnimations)
@@ -378,6 +488,12 @@ let
       }
       {
         source = "modrinth";
+        version_id = "vrCmJytA"; # Fresh Animations: All Extensions v1.10.3 (Details, Emissive, Objects, Quivers, Spiders, Creepers)
+        target_dir = "resourcepacks";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
         version_id = "w4ReEpuG"; # Motschen's Better Leaves 9.6
         target_dir = "resourcepacks";
         category = "client_visuals";
@@ -391,6 +507,60 @@ let
       {
         source = "modrinth";
         version_id = "3vhUYQHK"; # Explosive Enhancement (NeoForge) 2.0.1
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "FzWntP3D"; # Sound Physics Remastered 1.5.5 (ecos en cuevas + integración Simple Voice Chat)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "Z1K0Wxbf"; # CreativeCore 2.13.59 (dep AmbientSounds 6)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "T5hbW7m4"; # AmbientSounds 6.4.1 (sonido ambiental por bioma/dimensión)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "f3SxKzof"; # Presence Footsteps (NeoForge) 1.12.0-beta.1 (pisadas realistas por material)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "ZTfOTZtM"; # Falling Leaves 2.6.0 (hojas cayendo de los árboles)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "1Cj3QYAu"; # Subtle Effects 1.15.3 (partículas sutiles en antorchas/agua/golpes)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "wu7rqD9A"; # Not Enough Animations 1.12.8 (animaciones en 3ª persona)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "OoBtZ9io"; # 3D Skin Layers 1.12.0 (relieve 3D en skins)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "aG5y4JUQ"; # Better Third Person 1.9.0 (cámara libre 360° en 3ª persona)
         target_dir = "mods";
         category = "client_visuals";
       }
@@ -422,7 +592,7 @@ let
         category = "client_visuals";
         groups = [ "ultra" ];
       }
-      # Mods recomendados del cliente (rendimiento, luces dinámicas y QoL; Xaero's Minimap y World Map se sincronizan desde el servidor)
+      # Mods recomendados del cliente (perfil `Más FPS` para PCs gama baja; heredado en todos los perfiles)
       {
         source = "modrinth";
         version_id = "npJ9iftz"; # Sodium 0.8.15
@@ -431,7 +601,31 @@ let
       }
       {
         source = "modrinth";
-        version_id = "flCfuOlo"; # Sodium Options API 2.2.0 (dep Sodium Dynamic Lights)
+        version_id = "pp9lpd91"; # Entity Culling 1.12.3 (oculta entidades/cofres tras paredes)
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "I578nxbz"; # ImmediatelyFast 1.6.16 (optimiza HUD, texto, mapas y entidades)
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "EFEzBx1v"; # Sodium Extra 0.9.7 (ajustes granulares de partículas/niebla/animaciones)
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "j25gmOs5"; # Reese's Sodium Options 2.2.9 (menú de video de Sodium mejorado)
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "EmO1J3rE"; # Sodium Options API 2.2.1 (dep Sodium Dynamic Lights)
         target_dir = "mods";
         category = "client_mod";
       }
@@ -449,13 +643,25 @@ let
       }
       {
         source = "modrinth";
-        version_id = "a9Bd2vYa"; # Xaero's Minimap & Waystones Compatibility 1.0.1
+        version_id = "9I21YYxf"; # Mouse Tweaks 2.26.1
         target_dir = "mods";
         category = "client_mod";
       }
       {
         source = "modrinth";
-        version_id = "9I21YYxf"; # Mouse Tweaks 2.26.1
+        version_id = "FjTYILOi"; # Better Advancements 0.4.3.21 (árbol de logros legible)
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "byiGSVuQ"; # OK Zoomer 10.0.0-beta.15 (zoom suave en tecla X)
+        target_dir = "mods";
+        category = "client_mod";
+      }
+      {
+        source = "modrinth";
+        version_id = "maXNB1dn"; # BetterF3 11.0.3 (pantalla F3 limpia con colores; usa Cloth Config)
         target_dir = "mods";
         category = "client_mod";
       }
@@ -495,6 +701,25 @@ let
         side = "client";
         category = "required";
       }
+      {
+        path = "shaderpacks/ComplementaryReimagined_r5.10.1.zip.txt";
+        url = "https://${domain}/files/ComplementaryReimagined_r5.10.1.zip.txt";
+        hash = builtins.hashString "sha256" complementaryPresetContent;
+        hash_format = "sha256";
+        size = builtins.stringLength complementaryPresetContent;
+        side = "client";
+        category = "client_config";
+        groups = [ "ultra" ];
+      }
+      {
+        path = "config/betterf3.toml";
+        url = "https://${domain}/files/betterf3.toml";
+        hash = builtins.hashString "sha256" betterF3ConfigContent;
+        hash_format = "sha256";
+        size = builtins.stringLength betterF3ConfigContent;
+        side = "client";
+        category = "client_config";
+      }
     ];
   };
 in
@@ -531,6 +756,8 @@ in
     "L+ /srv/shulkersync/files/neit-guide-1.0.0.jar - - - - ${guideBookJar}"
     "L+ /srv/shulkersync/files/sodiumdynamiclights-client.toml - - - - ${dynamicLightsConfigFile}"
     "L+ /srv/shulkersync/files/ec2-translations.json - - - - ${ec2TranslationsConfigFile}"
+    "L+ /srv/shulkersync/files/ComplementaryReimagined_r5.10.1.zip.txt - - - - ${complementaryPresetFile}"
+    "L+ /srv/shulkersync/files/betterf3.toml - - - - ${betterF3ConfigFile}"
   ];
 
   systemd.services.shulkersync-manifest-gen = {
@@ -547,6 +774,8 @@ in
       guideBookJar
       dynamicLightsConfigFile
       ec2TranslationsConfigFile
+      complementaryPresetFile
+      betterF3ConfigFile
     ];
 
     # Evita bucles infinitos de reintentos si falla Modrinth/CurseForge o falta una clave

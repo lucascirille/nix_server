@@ -65,7 +65,7 @@ let
         {
           type = "patchouli:text";
           title = "Teclas Clave";
-          text = "$(l)Mochila, Artefactos y Mapas:$()$(br)• $(3)B$() — Mochila · $(3)K$() — Artefactos$(br)• $(3)M$() — Mapa · $(3)Z$() — Agrandar minimapa$(br)• $(3)I$() — Crear marca · $(3)U$() — Lista de marcas$(br2)$(l)Voz, Shaders y Utilidades:$()$(br)• $(3)V$() — Voz · $(3)N$() — Mutear · $(3)O$() — Grupos$(br)• $(3)F10$() — Prender/apagar shaders$(br)• $(3)-$() — Historial de muertes$(br)• $(3)R / U$() — Recetas y usos (JEI)";
+          text = "$(l)Mochila, Artefactos y Mapas:$()$(br)• $(3)B$() — Mochila · $(3)K$() — Artefactos$(br)• $(3)M$() — Mapa · $(3)Z$() — Agrandar minimapa$(br)• $(3)I$() — Crear marca · $(3)U$() — Lista de marcas$(br2)$(l)Voz, Shaders y Utilidades:$()$(br)• $(3)V$() — Voz · $(3)N$() — Mutear · $(3)O$() — Grupos$(br)• $(3)F10$() — Shaders · $(3)X$() — Zoom$(br)• $(3)-$() — Historial de muertes$(br)• $(3)R / U$() — Recetas y usos (JEI)";
         }
       ];
     };
@@ -84,7 +84,7 @@ let
         {
           type = "patchouli:text";
           title = "Waystones, Lootr y Extras";
-          text = "• $(5)Waystones:$() activá obeliscos en aldeas o crafteá los tuyos para viajar entre bases usando XP (se marcan solos en el mapa).$(br)• $(6)Lootr:$() los cofres de dungeons dan botín individual a cada jugador.$(br)• $(3)TrashSlot:$() papelera integrada en tu inventario.$(br)• $(3)Flechas con mensaje:$() renombrá una flecha en yunque y clavala para dejar un cartel flotante.";
+          text = "• $(5)Waystones:$() obeliscos para viajar entre bases usando XP (se marcan solos en el mapa y llevan mascotas).$(br)• $(6)Lootr:$() los cofres de dungeons dan botín individual a cada jugador.$(br)• $(3)Comforts:$() sacos de dormir (sin mover spawn) y hamacas.$(br)• $(5)Apothic Enchanting:$() estanterías progresivas y Biblioteca de Encantamientos.$(br)• $(3)Easy Anvils / Shulkers + Supplementaries:$() yunques sin límite y decoración.";
         }
       ];
     };
@@ -205,13 +205,13 @@ let
       pages = [
         {
           type = "patchouli:text";
-          title = "Mochilas y Curios";
-          text = "• $(6)Sophisticated Backpacks:$() crafteá una mochila y mejorala a hierro, oro, diamante o netherite + módulos (imán, alimentación automática, horno).$(br)• $(3)Slot de Espalda (Curios):$() abrí el inventario y tocá el botón de accesorios arriba de tu personaje para equipar la mochila sin sacarte el peto; abrila siempre con $(3)B$().";
+          title = "Mochilas, Cofres y Curios";
+          text = "• $(6)Sophisticated Backpacks & Storage:$() mochilas, cofres y barriles mejorables (cobre→netherite) con módulos de stack, imán, filtro y $(l)Storage Controller$().$(br)• $(3)Curios (tecla K):$() equipá $(l)Mochila, Elytra (sin sacar pechera), Tótem$() y $(5)Artifacts$() en sus slots dedicados.$(br)• Abrí tu mochila siempre con $(3)B$().";
         }
         {
           type = "patchouli:text";
-          title = "Simply Swords y Artifacts";
-          text = "• $(6)Simply Swords:$() buscá $(l)@simplyswords$() en JEI para ver sables piratas, katanas, lanzas y alabardas. Las armas únicas salen en cofres y jefes.$(br2)• $(5)Artifacts:$() accesorios no crafteables (aletas, garras, botas, snorkel) que se encuentran en cofres de mazmorras o al vencer Mímicos en campamentos subterráneos.";
+          title = "Simply Swords, Better Combat y Herramientas";
+          text = "• $(6)Simply Swords + Better Combat:$() buscá $(l)@simplyswords$() en JEI para armas con combos y alcance real.$(br)• $(6)Construction Sticks & Just Hammers:$() varitas para construir/demoler rápido (sacan bloques de mochilas y shulkers) y martillos 3×3 para picar y aplanar.$(br)• $(b)Soul Fire'd:$() fuego azul con doble daño + encantamientos $(l)Soul Fire Aspect$() y $(l)Soul Flame$().";
         }
       ];
     };
@@ -233,7 +233,7 @@ let
         {
           type = "patchouli:text";
           title = "End Remastered y Nether";
-          text = "El portal del End $(l)no se abre$() con ojos de Ender normales:$(br2)• Recolectá $(6)12 Ojos únicos$() distintos (buscá $(l)@endrem$() en JEI).$(br)• $(c)Amplified Nether:$() el Nether tiene el doble de altura (256 bloques).$(br)• $(5)Enderman Overhaul:$() nuevos endermen por bioma con perlas especiales.";
+          text = "El portal del End $(l)no se abre$() con ojos de Ender normales:$(br2)• Recolectá $(6)12 Ojos únicos$() distintos (buscá $(l)@endrem$() en JEI).$(br)• $(5)Nullscape:$() el End tiene islas verticales gigantes.$(br)• $(c)Incendium:$() Nether de 192 bloques con 8 biomas nuevos, castillos y mobs tácticos más difíciles.$(br)• $(5)Enderman Overhaul:$() nuevos endermen por bioma con perlas especiales.";
         }
         {
           type = "patchouli:text";
@@ -258,6 +258,25 @@ let
           type = "patchouli:text";
           title = "Eventos Lunares";
           text = "$(l)Enhanced Celestials:$() algunas noches son especiales:$(br2)• $(c)Blood Moon:$() no se puede dormir y salen más mobs (ideal para defender la base en grupo).$(br)• $(6)Harvest Moon:$() las cosechas rinden el doble.$(br)• $(b)Blue Moon:$() suerte aumentada para todos.";
+        }
+      ];
+    };
+
+    "assets/${ns}/patchouli_books/${bookId}/en_us/entries/camino_al_end/jefes_y_progresion.json" = builtins.toJSON {
+      name = "Jefes y Progresión";
+      icon = "minecraft:netherite_sword";
+      category = "${ns}:camino_al_end";
+      sortnum = 3;
+      pages = [
+        {
+          type = "patchouli:text";
+          title = "Mowzie's Mobs y Cataclysm";
+          text = "• $(6)Mowzie's Mobs (Mid-Game):$() jefes mecánicos únicos en cuevas (Ferrous Wroughtnaut), sabanas (Umvuthi), nieve (Frostmaw) y montañas (Sculptor).$(br2)• $(c)L_Ender's Cataclysm (Endgame):$() dungeons gigantes y jefes cinematográficos (Ignis, Leviathan, Harbinger, Maledictus). Usá ojos buscadores de $(l)@cataclysm$() en JEI para encontrarlos.";
+        }
+        {
+          type = "patchouli:text";
+          title = "Ruta Sugerida";
+          text = "$(a)Early:$() Towns & Towers, YUNG's, Dungeons & Taverns, Farmer's Delight y Simply Swords.$(br2)$(6)Mid:$() Twilight Forest, Bumblezone, Mowzie's Mobs, Mutant Monsters, Illager Invasion (raids), Aquamirae, Nether (Incendium) y los 12 ojos de End Remastered.$(br2)$(c)Late / Endgame:$() End (Nullscape), Deeper & Darker, Dragones T4/T5 (Dragonsteel) y jefes de Cataclysm.";
         }
       ];
     };
