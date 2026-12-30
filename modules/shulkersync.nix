@@ -314,6 +314,20 @@ let
         context = "mount:horse";
       }
       {
+        key = "key_key.swem.horse.kick";
+        value = "key.keyboard.unknown";
+        label = "Caballo: patear (libera X para Zoom)";
+        group = "SWEM";
+        context = "mount:horse";
+      }
+      {
+        key = "key_key.dragon_down";
+        value = "key.keyboard.f6";
+        label = "Dragón: descender (libera X para Zoom)";
+        group = "Ice & Fire";
+        context = "mount:dragon";
+      }
+      {
         key = "key_key.saveToolbarActivator";
         value = "key.keyboard.unknown";
         label = "Guardar hotbar Creative (libera C)";
@@ -364,28 +378,28 @@ let
       }
       {
         key = "key_key.cataclysm.ability";
-        value = "key.keyboard.j";
+        value = "key.keyboard.right.alt";
         label = "Habilidad de arma (libera V para voz)";
         group = "Cataclysm";
         context = "world";
       }
       {
         key = "key_key.cataclysm.helmet_ability";
-        value = "key.keyboard.left.bracket";
+        value = "key.keyboard.home";
         label = "Habilidad de casco (libera C para mochila)";
         group = "Cataclysm";
         context = "world";
       }
       {
         key = "key_key.cataclysm.chestplate_ability";
-        value = "key.keyboard.y";
-        label = "Habilidad de pechera";
+        value = "key.keyboard.end";
+        label = "Habilidad de pechera (libera Y para Xaero)";
         group = "Cataclysm";
         context = "world";
       }
       {
         key = "key_key.cataclysm.boots_ability";
-        value = "key.keyboard.right.bracket";
+        value = "key.keyboard.insert";
         label = "Habilidad de botas (libera V para voz)";
         group = "Cataclysm";
         context = "world";
