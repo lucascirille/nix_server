@@ -101,6 +101,7 @@ in
         "krypton-fnp:SUeOFygw"                # 0.2.28.1
         "clumps:jo7lDoK4"                     # 19.0.0.1
         "noisiumforked:VviuomrA"              # 2.7.0 (fork mantenido; acelera generación con Terralith + Tectonic)
+        "async-locator-refined:zHBIpxJZ"      # 1.6.0 (ejecuta /locate biome/structure y mapas de exploración de forma asíncrona)
 
         # Social, administración e interfaz
         "simple-voice-chat:1xbK8gcD"          # 2.6.28
@@ -225,6 +226,8 @@ in
         "uranus:10400162"                     # uranus 3.0
         "jupiter:7738312"                     # jupiter 2.3.7
         "the-twilight-forest:7797302"         # twilightforest 4.8.3345 (dimensión clásica de jefes)
+        "cupboard:10414983"                   # cupboard 4.4 (dep Savage Ender Dragon)
+        "savage-ender-dragon:9615234"         # dragonfight 5.1 (rework de la pelea del Ender Dragon, escalado multiplayer)
       ];
 
       # Descargas directas:

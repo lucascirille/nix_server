@@ -450,6 +450,7 @@ let
       "krypton_fnp*" = "server";
       "Clumps*" = "server";
       "noisium*" = "server";
+      "async-locator-refined*" = "server";
       "directauth*" = "server";
       "skinrestorer*" = "server";
       "worldedit*" = "server";
