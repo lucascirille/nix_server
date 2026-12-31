@@ -346,6 +346,20 @@ in
     fi
     ${pkgs.coreutils}/bin/chown 1000:1000 "$ft_cfg"
 
+    # Lithium: mantiene el candado vanilla de PalettedContainer para evitar MissingPaletteEntryException
+    # por carreras de concurrencia con NoisiumForked + Distant Horizons + Chunky
+    lithium_cfg="/srv/minecraft-neoforge/config/lithium.properties"
+    if [ -f "$lithium_cfg" ]; then
+      if ${pkgs.gnugrep}/bin/grep -qE '^[[:space:]]*mixin\.chunk\.no_locking[[:space:]]*=' "$lithium_cfg"; then
+        ${pkgs.gnused}/bin/sed -i 's/^[[:space:]]*mixin\.chunk\.no_locking[[:space:]]*=.*/mixin.chunk.no_locking=false/' "$lithium_cfg"
+      else
+        printf '\nmixin.chunk.no_locking=false\n' >> "$lithium_cfg"
+      fi
+    else
+      printf 'mixin.chunk.no_locking=false\n' > "$lithium_cfg"
+    fi
+    ${pkgs.coreutils}/bin/chown 1000:1000 "$lithium_cfg"
+
     # Distant Horizons (server-side): acota radio de LODs a 2048 bloques (128 chunks) para proteger TPS y disco
     dh_cfg="/srv/minecraft-neoforge/config/DistantHorizons.toml"
     if [ -f "$dh_cfg" ]; then
