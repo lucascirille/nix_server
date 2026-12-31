@@ -16,6 +16,7 @@
 
   # Arranque UEFI removible y consola serie requeridos por Oracle Cloud Ampere (ARM64)
   boot = {
+    growPartition = true; # Expande automáticamente la partición GPT sda2 al agrandar el Boot Volume en OCI
     loader = {
       grub = {
         enable = true;
@@ -31,6 +32,9 @@
 
   # Swap comprimido en RAM para absorber picos de GC de Java sin desgastar el disco de OCI
   zramSwap.enable = true;
+
+  # Expande automáticamente el filesystem ext4 tras `boot.growPartition` al escalar el Boot Volume
+  fileSystems."/".autoResize = true;
 
   networking = {
     hostName = "neit-fabric";
