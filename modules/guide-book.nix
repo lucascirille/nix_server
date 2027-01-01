@@ -91,7 +91,12 @@ let
         {
           type = "patchouli:text";
           title = "Waystones, Lootr y Extras";
-          text = "• $(5)Waystones:$() obeliscos para viajar entre bases usando XP (se marcan solos en el mapa y llevan mascotas).$(br)• $(6)Lootr:$() los cofres de dungeons dan botín individual a cada jugador.$(br)• $(3)Comforts:$() sacos de dormir (sin mover spawn) y hamacas.$(br)• $(5)Apothic Enchanting:$() estanterías progresivas y Biblioteca de Encantamientos.$(br)• $(3)Easy Anvils / Shulkers + Supplementaries:$() yunques sin límite y decoración.";
+          text = "• $(5)Waystones:$() obeliscos para viajar entre bases usando XP (se marcan solos en el mapa y llevan mascotas).$(br)• $(6)Lootr:$() los cofres de dungeons dan botín individual a cada jugador.$(br)• $(3)Comforts:$() sacos de dormir (sin mover spawn) y hamacas.$(br)• $(5)Apothic Enchanting:$() estanterías progresivas y Biblioteca de Encantamientos.$(br)• $(3)Easy Anvils / Shulkers:$() yunques sin límite y shulkers desde el inventario.";
+        }
+        {
+          type = "patchouli:text";
+          title = "Construcción y Decoración";
+          text = "• $(6)Handcrafted:$() buscá $(l)@handcrafted$() en JEI para sillones, sillas, mesas, alacenas, vajilla y trofeos personalizables.$(br)• $(3)FramedBlocks:$() buscá $(l)@framedblocks$() para techos, pendientes y puertas a los que les aplicás cualquier textura con clic derecho.$(br)• $(6)Display Delight:$() Shift + clic derecho para apoyar comidas y bebidas de Farmer's Delight en 3D sobre mesas.$(br)• $(3)Supplementaries & Amendments:$() decoración e interacciones Vanilla+.";
         }
       ];
     };

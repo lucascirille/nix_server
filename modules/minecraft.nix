@@ -101,6 +101,8 @@ let
     "moonlight:KHSPaB1X"                  # 3.9.12 (dep Supplementaries + Amendments)
     "supplementaries:J8GtmkEY"            # 4.1.10 (decoración y mecánicas Vanilla+)
     "amendments:wlX22zbF"                 # 2.3.8 (mejoras sutiles a bloques vanilla)
+    "handcrafted:JfqnpP2Z"                # 4.0.3 (muebles decorativos e interactivos; reutiliza Resourceful Lib)
+    "framedblocks:5g0Yxvfb"               # 10.6.3 (bloques arquitectónicos personalizables con cualquier textura)
     "sophisticated-core:PeNbsoQ2"         # 1.5.56.2569
     "sophisticated-backpacks:xzuJatcv"    # 3.26.30.2324
     "sophisticated-storage:Ei1U3QCK"      # 1.6.33.2306 (cofres y barriles mejorables + Storage Controller)
@@ -110,6 +112,7 @@ let
     "prometheus-api:zedA2rPJ"             # 1.2.5 (dep Soul Fire'd)
     "soul-fire-d:j16Kori6"                # 6.1.0 (fuego azul funcional, Soul Fire Aspect y Soul Flame)
     "farmers-delight:XTVZDOol"            # 1.3.4 (cocina y granja)
+    "display-delight:xiS3GrrW"            # 1.7.0 (apoyá comidas y bebidas de Farmer's Delight en 3D sobre mesas)
     "balm:b9HO7oBA"                       # 21.0.68 (dep Waystones + TrashSlot)
     "waystones:EpHwPiaA"                  # 21.1.48 (teletransporte con obeliscos)
     "trashslot:HY8Ybozd"                  # 21.1.11 (papelera en inventario)
@@ -117,7 +120,7 @@ let
 
     # Aventura, dimensiones, barcos, armas y jefes
     "geckolib:k7D9pAsm"                   # 4.9.6 (SWEM + Aquamirae + Enderman Overhaul + Mowzie's Mobs)
-    "resourceful-lib:x99nCLTm"            # 3.0.12 (dep Enderman Overhaul + Bumblezone)
+    "resourceful-lib:x99nCLTm"            # 3.0.12 (dep Enderman Overhaul + Bumblezone + Handcrafted)
     "enderman-overhaul:TH9YXp9r"          # 2.0.3 (endermen por bioma)
     "the-bumblezone:vFO7yT81"             # 7.20.5 (dimensión colmena gigante)
     "corgilib:Za7PInLk"                   # 5.0.0.10 (dep Enhanced Celestials 2)
