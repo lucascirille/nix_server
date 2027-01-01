@@ -430,6 +430,27 @@ let
         group = "Supplementaries";
         context = "world";
       }
+      {
+        key = "key_key.recruits.command_screen_key";
+        value = "key.keyboard.j";
+        label = "Órdenes de reclutas (libera R para velas)";
+        group = "Villager Recruits";
+        context = "world";
+      }
+      {
+        key = "key_key.recruits.team_screen_key";
+        value = "key.keyboard.left.bracket";
+        label = "Facciones de reclutas (libera U para marcas)";
+        group = "Villager Recruits";
+        context = "world";
+      }
+      {
+        key = "key_key.recruits.map_screen_key";
+        value = "key.keyboard.unknown";
+        label = "Mapa de claims de Recruits (desactivado; libera M para Xaero)";
+        group = "Villager Recruits";
+        context = "world";
+      }
     ];
 
     paths = {

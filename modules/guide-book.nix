@@ -101,6 +101,25 @@ let
       ];
     };
 
+    "assets/${ns}/patchouli_books/${bookId}/en_us/entries/primeros_pasos/companeros_mascotas.json" = builtins.toJSON {
+      name = "Compañeros y Mascotas";
+      icon = "minecraft:bone";
+      category = "${ns}:primeros_pasos";
+      sortnum = 4;
+      pages = [
+        {
+          type = "patchouli:text";
+          title = "Doggy Talents Next";
+          text = "Convertí cualquier lobo domesticado dándole un $(6)Training Treat$() (buscá $(l)@doggytalents$() en JEI):$(br2)• $(a)Inmortales:$() si caen contra jefes o lava, quedan incapacitados hasta curarlos o vuelven a su cama.$(br)• $(3)Talentos:$() inmunidad al fuego (Hell Hound), mochila (Pack Puppy), curación (Rescue Dog), antorchas y combate.";
+        }
+        {
+          type = "patchouli:text";
+          title = "Villager Recruits";
+          text = "Reclutá guerreros, arqueros, escuderos o jinetes (buscá $(l)@recruits$() en JEI):$(br2)• Poné una $(6)mesa de reclutamiento$() cerca de un aldeano sin oficio y contratalo con esmeraldas.$(br)• Equipalos con tu mejor armadura, armas y comida.$(br)• Usá la tecla $(3)J$() para abrir el menú de órdenes (seguir, atacar, defender).";
+        }
+      ];
+    };
+
     "assets/${ns}/patchouli_books/${bookId}/en_us/entries/primeros_pasos/proteccion_muerte.json" = builtins.toJSON {
       name = "Proteger Base y Tumbas";
       icon = "minecraft:golden_hoe";

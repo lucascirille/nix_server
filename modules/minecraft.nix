@@ -117,6 +117,8 @@ let
     "waystones:EpHwPiaA"                  # 21.1.48 (teletransporte con obeliscos)
     "trashslot:HY8Ybozd"                  # 21.1.11 (papelera en inventario)
     "lootr:ptToQiRD"                      # 1.11.38.128 (cofres individuales por jugador en dungeons)
+    "doggy-talents-next:hbY6i2aL"         # 1.19.4 (perros compañeros con niveles, talentos, inventario e inmortales)
+    "villager-recruits:IYZdzeH9"          # 1.15.2 (mercenarios aldeanos equipables: espaderos, arqueros, escuderos, jinetes)
 
     # Aventura, dimensiones, barcos, armas y jefes
     "geckolib:k7D9pAsm"                   # 4.9.6 (SWEM + Aquamirae + Enderman Overhaul + Mowzie's Mobs)
@@ -456,6 +458,16 @@ SYNC_EOF
     if [ -f "$ws_cfg" ]; then
       ${pkgs.gnused}/bin/sed -i 's/^\([[:space:]]*transportPets[[:space:]]*=[[:space:]]*\)"[^"]*"/\1"SAME_DIMENSION"/' "$ws_cfg"
       ${pkgs.coreutils}/bin/chown 1000:1000 "$ws_cfg"
+    fi
+
+    # Villager Recruits: desactiva su sistema propio de claims (ya usamos Flan) y el chunkloading forzado (protege TPS)
+    recruits_cfg="/srv/minecraft-neoforge/world/serverconfig/recruits-server.toml"
+    if [ -f "$recruits_cfg" ]; then
+      ${pkgs.gnused}/bin/sed -i \
+        -e 's/^\([[:space:]]*AllowClaiming[[:space:]]*=[[:space:]]*\)[a-z]*/\1false/' \
+        -e 's/^\([[:space:]]*RecruitsChunkLoading[[:space:]]*=[[:space:]]*\)[a-z]*/\1false/' \
+        "$recruits_cfg"
+      ${pkgs.coreutils}/bin/chown 1000:1000 "$recruits_cfg"
     fi
 
     # Mantiene los hologramas `teclas` y `guia` sincronizados con la configuración actual del servidor
