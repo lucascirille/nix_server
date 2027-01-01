@@ -461,7 +461,7 @@ SYNC_EOF
     fi
 
     # Villager Recruits: desactiva su sistema propio de claims (ya usamos Flan) y el chunkloading forzado (protege TPS)
-    recruits_cfg="/srv/minecraft-neoforge/world/serverconfig/recruits-server.toml"
+    recruits_cfg="/srv/minecraft-neoforge/config/recruits-server.toml"
     if [ -f "$recruits_cfg" ]; then
       ${pkgs.gnused}/bin/sed -i \
         -e 's/^\([[:space:]]*AllowClaiming[[:space:]]*=[[:space:]]*\)[a-z]*/\1false/' \
