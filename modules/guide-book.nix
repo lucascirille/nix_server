@@ -86,7 +86,7 @@ let
         {
           type = "patchouli:text";
           title = "Granja, Tala y Campamento";
-          text = "• $(6)Farmer's Delight:$() buscá $(l)@farmersdelight$() en JEI para cocinar comidas con buffs en olla y tabla de cortar.$(br)• $(3)RightClickHarvest:$() cosechá y replantá cultivos con clic derecho.$(br)• $(3)FallingTree:$() al talar la base, el árbol baja bloque por bloque.$(br)• $(a)Healing Campfire:$() descansar cerca de una fogata te cura.";
+          text = "• $(6)Farmer's Delight + Hands-On Delight:$() buscá $(l)@farmersdelight$() en JEI; la olla, sartén y tabla funcionan directo con tus manos sin menú.$(br)• $(3)RightClickHarvest:$() cosechá y replantá cultivos con clic derecho.$(br)• $(3)FallingTree:$() al talar la base, el árbol baja bloque por bloque.$(br)• $(a)Healing Campfire:$() descansar cerca de una fogata te cura.";
         }
         {
           type = "patchouli:text";
@@ -96,7 +96,7 @@ let
         {
           type = "patchouli:text";
           title = "Construcción y Decoración";
-          text = "• $(6)Handcrafted:$() buscá $(l)@handcrafted$() en JEI para sillones, sillas, mesas, alacenas, vajilla y trofeos personalizables.$(br)• $(3)FramedBlocks:$() buscá $(l)@framedblocks$() para techos, pendientes y puertas a los que les aplicás cualquier textura con clic derecho.$(br)• $(6)Display Delight:$() Shift + clic derecho para apoyar comidas y bebidas de Farmer's Delight en 3D sobre mesas.$(br)• $(3)Supplementaries & Amendments:$() decoración e interacciones Vanilla+.";
+          text = "• $(6)Handcrafted:$() buscá $(l)@handcrafted$() en JEI para sillones, sillas, mesas, alacenas, vajilla y trofeos.$(br)• $(3)FramedBlocks:$() buscá $(l)@framedblocks$() para techos, pendientes y puertas con cualquier textura.$(br)• $(6)Display Delight:$() Shift + clic derecho para apoyar comidas de Farmer's Delight en 3D.$(br)• $(5)Etched:$() buscá $(l)@etched$() para grabar discos custom (SoundCloud/Bandcamp/MP3), Boombox y Radio.";
         }
       ];
     };

@@ -128,6 +128,17 @@ let
   '';
   betterF3ConfigFile = pkgs.writeText "betterf3.toml" betterF3ConfigContent;
 
+  # Snappy Blocks (CurseForge, 100% cliente): animaciones suaves al poner/picar bloques y rebote de drops
+  snappyBlocksManualFile = {
+    path = "mods/snappy_blocks-1.1.1-1.21.1-neoforge.jar";
+    url = "https://edge.forgecdn.net/files/10582/513/snappy_blocks-1.1.1-1.21.1-neoforge.jar";
+    hash = "ed636f0c7d4f41810faf226e4153e122e496c156fbe60f0353a47b4b5c947945";
+    hash_format = "sha256";
+    size = 897975;
+    side = "client";
+    category = "client_visuals";
+  };
+
   manifestGenPkg = shulkersync-manifest-gen.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   tomlFormat = pkgs.formats.toml { };
@@ -784,6 +795,7 @@ let
         category = "client_visuals";
         groups = [ "ultra" ];
       }
+      snappyBlocksManualFile
       {
         path = "config/sodiumdynamiclights-client.toml";
         url = "https://${domain}/files/sodiumdynamiclights-client.toml";
@@ -853,6 +865,7 @@ let
           ec2TranslationsConfigContent
           complementaryPresetContent
           betterF3ConfigContent
+          snappyBlocksManualFile
           ;
         client_extras = manifestGenData.client_extras;
         optional_groups = manifestGenData.optional_groups;
