@@ -142,6 +142,7 @@ let
     import net.minecraft.world.entity.player.Player;
     import net.neoforged.bus.api.IEventBus;
     import net.neoforged.fml.common.Mod;
+    import net.neoforged.fml.loading.FMLEnvironment;
     import net.neoforged.neoforge.common.NeoForge;
     import net.neoforged.neoforge.common.extensions.ICommonPacketListener;
     import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -155,6 +156,9 @@ let
       public NeitSyncCheckMod(IEventBus modEventBus) {
         modEventBus.addListener(RegisterPayloadHandlersEvent.class, NeitSyncCheckMod::onRegisterPayloads);
         NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, NeitSyncCheckMod::onPlayerLogin);
+        if (FMLEnvironment.dist.isClient()) {
+          ClientMismatchHook.register();
+        }
       }
 
       private static void onRegisterPayloads(RegisterPayloadHandlersEvent event) {
@@ -237,9 +241,104 @@ let
     }
   '';
 
+  # Clase solo-cliente (nunca se carga en servidor dedicado): intercepta ModMismatchDisconnectedScreen
+  # de NeoForge cuando falta un mod nuevo en el handshake y muestra el aviso en español de ShulkerSync.
+  clientMismatchJava = ''
+    package com.neit.synccheck;
+
+    import net.minecraft.client.gui.screens.DisconnectedScreen;
+    import net.minecraft.client.gui.screens.Screen;
+    import net.minecraft.client.gui.screens.TitleScreen;
+    import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+    import net.minecraft.network.chat.Component;
+    import net.neoforged.neoforge.client.event.ScreenEvent;
+    import net.neoforged.neoforge.client.gui.ModMismatchDisconnectedScreen;
+    import net.neoforged.neoforge.common.NeoForge;
+
+    public final class ClientMismatchHook {
+      public static void register() {
+        NeoForge.EVENT_BUS.addListener(ScreenEvent.Opening.class, ClientMismatchHook::onScreenOpening);
+      }
+
+      private static void onScreenOpening(ScreenEvent.Opening event) {
+        Screen next = event.getNewScreen();
+        if (!(next instanceof ModMismatchDisconnectedScreen)) {
+          return;
+        }
+        SyncConfig local = SyncConfig.load();
+        String verLine = local.serverVersion.isEmpty()
+            ? ""
+            : "\n\n\u00a77Tu versi\u00f3n actual: \u00a7c" + local.serverVersion;
+        Screen parent = new JoinMultiplayerScreen(new TitleScreen());
+        Component title = Component.literal("\u00a7b\u2726 \u00a76\u00a7lACTUALIZACI\u00d3N OBLIGATORIA \u00a7b\u2726");
+        Component reason = Component.literal(
+            "\u00a7fEl servidor agreg\u00f3 o actualiz\u00f3 mods requeridos.\n"
+            + "\u00a7eAbr\u00ed \u00a7b\u00a7lShulkerSync\u00a7e, actualiz\u00e1 y volv\u00e9 a entrar."
+            + verLine
+        );
+        event.setNewScreen(new DisconnectedScreen(parent, title, reason));
+      }
+    }
+  '';
+
   # Stubs mínimos solo de compilación (NO se incluyen en el .jar final);
   # firmas exactas verificadas contra NeoForge 21.1.268 + Minecraft 1.21.1.
   stubs = {
+    "net/neoforged/api/distmarker/Dist.java" = ''
+      package net.neoforged.api.distmarker;
+      public enum Dist {
+        CLIENT, DEDICATED_SERVER;
+        public boolean isClient() { return this == CLIENT; }
+        public boolean isDedicatedServer() { return this == DEDICATED_SERVER; }
+      }
+    '';
+    "net/neoforged/fml/loading/FMLEnvironment.java" = ''
+      package net.neoforged.fml.loading;
+      import net.neoforged.api.distmarker.Dist;
+      public class FMLEnvironment {
+        public static final Dist dist = Dist.CLIENT;
+      }
+    '';
+    "net/minecraft/client/gui/screens/Screen.java" = ''
+      package net.minecraft.client.gui.screens;
+      public abstract class Screen {}
+    '';
+    "net/minecraft/client/gui/screens/TitleScreen.java" = ''
+      package net.minecraft.client.gui.screens;
+      public class TitleScreen extends Screen {
+        public TitleScreen() {}
+      }
+    '';
+    "net/minecraft/client/gui/screens/multiplayer/JoinMultiplayerScreen.java" = ''
+      package net.minecraft.client.gui.screens.multiplayer;
+      import net.minecraft.client.gui.screens.Screen;
+      public class JoinMultiplayerScreen extends Screen {
+        public JoinMultiplayerScreen(Screen lastScreen) {}
+      }
+    '';
+    "net/minecraft/client/gui/screens/DisconnectedScreen.java" = ''
+      package net.minecraft.client.gui.screens;
+      import net.minecraft.network.chat.Component;
+      public class DisconnectedScreen extends Screen {
+        public DisconnectedScreen(Screen parent, Component title, Component reason) {}
+      }
+    '';
+    "net/neoforged/neoforge/client/gui/ModMismatchDisconnectedScreen.java" = ''
+      package net.neoforged.neoforge.client.gui;
+      import net.minecraft.client.gui.screens.Screen;
+      public class ModMismatchDisconnectedScreen extends Screen {}
+    '';
+    "net/neoforged/neoforge/client/event/ScreenEvent.java" = ''
+      package net.neoforged.neoforge.client.event;
+      import net.minecraft.client.gui.screens.Screen;
+      import net.neoforged.bus.api.Event;
+      public abstract class ScreenEvent extends Event {
+        public static class Opening extends ScreenEvent {
+          public Screen getNewScreen() { return null; }
+          public void setNewScreen(Screen newScreen) {}
+        }
+      }
+    '';
     "net/neoforged/fml/common/Mod.java" = ''
       package net.neoforged.fml.common;
       import java.lang.annotation.*;
@@ -475,6 +574,10 @@ pkgs.runCommand "neit-sync-check-${modVersion}.jar"
 
     cat > src/com/neit/synccheck/NeitSyncCheckMod.java <<'JAVA_EOF'
     ${modJava}
+    JAVA_EOF
+
+    cat > src/com/neit/synccheck/ClientMismatchHook.java <<'JAVA_EOF'
+    ${clientMismatchJava}
     JAVA_EOF
 
     cat > mod-classes/META-INF/neoforge.mods.toml <<'TOML_EOF'
