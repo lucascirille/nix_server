@@ -9,6 +9,25 @@ let
   guideBookJar = import ./guide-book.nix {
     inherit pkgs serverName;
   };
+  syncCheckJar = import ./sync-check.nix {
+    inherit pkgs;
+  };
+
+  # Configs de versión para Better Compatibility Checker y neit-sync-check (siempre sincronizadas con Nix)
+  bccConfigContent = ''
+    [general]
+    	modpackName = "${serverName}"
+    	modpackVersion = "${config.neit.server.sync.modpackVersion}"
+    	useMetadata = false
+  '';
+  bccConfigFile = pkgs.writeText "bcc-common.toml" bccConfigContent;
+
+  syncCheckConfigContent = ''
+    # Generado automáticamente por Nix (no editar manualmente)
+    server_version = "${config.neit.server.sync.serverVersion}"
+    client_version = "${config.neit.server.sync.clientVersion}"
+  '';
+  syncCheckConfigFile = pkgs.writeText "neit-sync-check.toml" syncCheckConfigContent;
 
   # Config inicial de Sodium Dynamic Lights: habilita luces dinámicas (incluye antorchas tiradas con Q) en todos los perfiles
   dynamicLightsConfigContent = ''
@@ -91,7 +110,7 @@ let
   manifestGenPkg = shulkersync-manifest-gen.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   tomlFormat = pkgs.formats.toml { };
-  manifestGenConfig = tomlFormat.generate "shulkersync-manifest-gen.toml" {
+  manifestGenData = {
     # Archivos del cliente que ShulkerSync nunca sobrescribe ni elimina en futuras sincronizaciones
     preserve_files = [
       "options.txt"
@@ -741,10 +760,48 @@ let
         side = "client";
         category = "client_config";
       }
+      {
+        path = "config/bcc-common.toml";
+        url = "https://${domain}/files/bcc-common.toml";
+        hash = builtins.hashString "sha256" bccConfigContent;
+        hash_format = "sha256";
+        size = builtins.stringLength bccConfigContent;
+        side = "client";
+        category = "required";
+      }
+      {
+        path = "config/neit-sync-check.toml";
+        url = "https://${domain}/files/neit-sync-check.toml";
+        hash = builtins.hashString "sha256" syncCheckConfigContent;
+        hash_format = "sha256";
+        size = builtins.stringLength syncCheckConfigContent;
+        side = "client";
+        category = "required";
+      }
     ];
   };
+
+  manifestGenConfig = tomlFormat.generate "shulkersync-manifest-gen.toml" manifestGenData;
+
+  # Hash automático de todos los mods/configs/perfiles exclusivos de cliente (cambios aquí disparan aviso opcional)
+  computedClientVersion = builtins.substring 0 8 (
+    builtins.hashString "sha256" (
+      builtins.toJSON {
+        inherit
+          dynamicLightsConfigContent
+          ec2TranslationsConfigContent
+          complementaryPresetContent
+          betterF3ConfigContent
+          ;
+        client_extras = manifestGenData.client_extras;
+        optional_groups = manifestGenData.optional_groups;
+      }
+    )
+  );
 in
 {
+  neit.server.sync.clientVersion = computedClientVersion;
+
   environment.systemPackages = [ manifestGenPkg ];
 
   environment.etc."shulkersync-manifest-gen/config.toml".source = manifestGenConfig;
@@ -775,10 +832,13 @@ in
     "d /srv/shulkersync/files/client_shaders 2755 neit nginx -"
     "d /srv/shulkersync/files/client_mods 2755 neit nginx -"
     "L+ /srv/shulkersync/files/neit-guide-1.0.0.jar - - - - ${guideBookJar}"
+    "L+ /srv/shulkersync/files/neit-sync-check-1.0.0.jar - - - - ${syncCheckJar}"
     "L+ /srv/shulkersync/files/sodiumdynamiclights-client.toml - - - - ${dynamicLightsConfigFile}"
     "L+ /srv/shulkersync/files/ec2-translations.json - - - - ${ec2TranslationsConfigFile}"
     "L+ /srv/shulkersync/files/ComplementaryReimagined_r5.10.1.zip.txt - - - - ${complementaryPresetFile}"
     "L+ /srv/shulkersync/files/betterf3.toml - - - - ${betterF3ConfigFile}"
+    "L+ /srv/shulkersync/files/bcc-common.toml - - - - ${bccConfigFile}"
+    "L+ /srv/shulkersync/files/neit-sync-check.toml - - - - ${syncCheckConfigFile}"
   ];
 
   systemd.services.shulkersync-manifest-gen = {
@@ -793,10 +853,13 @@ in
     restartTriggers = [
       manifestGenConfig
       guideBookJar
+      syncCheckJar
       dynamicLightsConfigFile
       ec2TranslationsConfigFile
       complementaryPresetFile
       betterF3ConfigFile
+      bccConfigFile
+      syncCheckConfigFile
     ];
 
     # Evita bucles infinitos de reintentos si falla Modrinth/CurseForge o falta una clave
@@ -838,9 +901,10 @@ in
         "/srv/shulkersync/files/client_shaders"
         "/srv/shulkersync/files/client_mods"
       ];
-      # PathModified (en vez de PathChanged) detecta reemplazos del destino del symlink guide-book.nix
+      # PathModified (en vez de PathChanged) detecta reemplazos del destino de symlinks declarativos
       PathModified = [
         "/srv/shulkersync/files/neit-guide-1.0.0.jar"
+        "/srv/shulkersync/files/neit-sync-check-1.0.0.jar"
       ];
       TriggerLimitIntervalSec = "15s";
       TriggerLimitBurst = 5;
@@ -894,6 +958,24 @@ in
             }
             default_type application/json;
             # Siempre revalida ETag/mtime para que los clientes vean cambios del servidor al instante
+            add_header Cache-Control "no-cache, must-revalidate" always;
+          '';
+        };
+
+        "= /files/bcc-common.toml" = {
+          extraConfig = ''
+            limit_except GET HEAD {
+              deny all;
+            }
+            add_header Cache-Control "no-cache, must-revalidate" always;
+          '';
+        };
+
+        "= /files/neit-sync-check.toml" = {
+          extraConfig = ''
+            limit_except GET HEAD {
+              deny all;
+            }
             add_header Cache-Control "no-cache, must-revalidate" always;
           '';
         };

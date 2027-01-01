@@ -4,9 +4,187 @@ let
     inherit pkgs;
     serverName = config.neit.server.name;
   };
+  syncCheckJar = import ./sync-check.nix {
+    inherit pkgs;
+  };
   res = config.neit.server.resources;
+
+  # Mods exclusivos del servidor (NO se envían como `required` a clientes; cambiarlos NO exige actualizar ShulkerSync)
+  serverOnlyModrinth = [
+    # Rendimiento y diagnósticos server-side
+    "spark:v5qtqRQi"                      # 1.10.124
+    "chunky:LuFhm4eU"                     # 1.4.23
+    "servercore:6N9hXiRa"                 # 1.5.19
+    "alternate-current:PCNyL6v4"          # 1.9.0
+    "structure-layout-optimizer:aLLYkEeX" # 1.0.14
+    "krypton-fnp:SUeOFygw"                # 0.2.28.1
+    "clumps:jo7lDoK4"                     # 19.0.0.1
+    "noisiumforked:VviuomrA"              # 2.7.0 (fork mantenido; acelera generación con Terralith + Tectonic)
+    "async-locator-refined:zHBIpxJZ"      # 1.6.0 (ejecuta /locate biome/structure y mapas de exploración de forma asíncrona)
+
+    # Administración, social y QoL server-side
+    "directauth:xeWBdt5i"                 # 1.3.3
+    "skinrestorer:VW4OYPBP"               # 2.11.1
+    "worldedit:WTAFvuRx"                  # 7.3.8
+    "flan:LBSl6w7X"                       # 1.12.9
+    "essentialcommands:P4CE47vz"          # 1.0.0
+    "tab-was-taken:y9CxPRiX"              # 5.5.1
+    "luckperms-chat:mH7UFkG7"             # 1.21.1-3
+    "elite-holograms:WoHufWTq"            # 1.3.0
+    "server-side-trolling:b8rJD1W5"       # 1.0.0 (comandos de broma OP)
+    "message-arrows:7V0hf28A"             # 1.0.2 (flechas/tridentes con mensajes flotantes)
+    "any-hat:mO7Yo5T3"                    # 3.0.6 (/trigger hat)
+    "sit-anywhere:4yjZB5K0"               # 3.1.0 (sentarse en bloques/escaleras)
+    "fallingtree:wxGXaJMA"                # 1.21.1.11 (tala de árboles con tiempo escalado)
+    "rightclickharvest:HyE2GtVg"          # 4.7.2 (cosecha y replantado con clic derecho)
+    "healing-campfire:G45nphok"           # 7.2 (fogatas curativas)
+    "distanthorizons:tEprc6zx"            # 3.5.0 (LODs server-side; opcional en clientes vía perfil Ultra)
+
+    # Generación de mundo y estructuras (100% server-side: 0 MB en clientes gama baja)
+    "lithostitched:cZu4cHY3"              # 1.8.1 (dep Terralith + Tectonic)
+    "terralith:IY93YaEe"                  # 2.6.2 (+85 biomas con bloques vanilla)
+    "tectonic:n4iyW7aB"                   # 3.0.28 (montañas, continentes y cuevas realistas)
+    "nullscape:3fv8O3xX"                  # 1.2.14 (End vertical compatible con End Remastered)
+    "cristel-lib:Sduz0AWP"                # 3.1.7 (dep server-side de Towns and Towers)
+    "towns-and-towers:DZxwgj6V"           # 1.13.11 (aldeas y puestos pillager por bioma)
+    "when-dungeons-arise-seven-seas:erk04BGa" # 1.0.4
+    "tidal-towns:ahvrY85Y"                # 2.0
+    "yungs-api:2prKITKh"                  # 5.1.9
+    "yungs-better-ocean-monuments:yFjEcj2g"   # 4.1.2
+    "yungs-better-dungeons:D6aZn0Em"      # 5.1.4
+    "yungs-better-nether-fortresses:iopJiJQp" # 3.1.5
+    "yungs-better-strongholds:8U0dIfSM"   # 5.1.3
+    "yungs-better-mineshafts:Go3nbneL"    # 5.1.1
+    "yungs-better-desert-temples:GQ9iNWkI" # 4.1.5
+    "yungs-better-jungle-temples:P00i2hJn" # 3.1.2
+    "yungs-better-witch-huts:AvedwcIe"    # 4.1.1
+    "yungs-better-end-island:I52NZ1qK"    # 3.1.2
+    "dungeons-and-taverns:BYUUUeZA"       # 4.4.4
+  ];
+
+  # Mods compartidos servidor+cliente (cambiarlos actualiza `serverVersion` y exige sincronizar ShulkerSync)
+  sharedModrinth = [
+    # Rendimiento y base compartida
+    "lithium:DDUrRVCA"                    # 0.15.4
+    "ferrite-core:x7kQWVju"               # 7.0.3
+    "modernfix:sKWZJdbL"                  # 5.29.2
+    "resourceful-config:lSbyRD6v"         # 3.0.11 (dep structure-layout-optimizer)
+    "better-compatibility-checker:NYkU1ldY" # 21.1.8 (indicador ✓/✗ de versión del modpack en Multijugador)
+    "simple-voice-chat:1xbK8gcD"          # 2.6.28
+    "patchouli:BIogJv2D"                  # 1.21.1-93
+    "jamlib:n6UM6TcS"                     # 1.3.6 (dep RightClickHarvest)
+    "collective:KbNtpjar"                 # 9.8 (dep Healing Campfire)
+    "cloth-config:hKRoaPL6"               # 15.0.166 (dep Cristel Lib en servidor y BetterF3 en cliente)
+
+    # HUD, QoL y supervivencia
+    "mezzconfig:SRjy4ICI"                 # 0.7.6 (dep JEI)
+    "jei:Eynzc0hl"                        # 19.76.1.484
+    "jade:j3kLnyzH"                       # 15.11.0
+    "jade-addons-forge:O3F6Dkle"          # 6.1.2 (soporte extra HUD para Lootr y Waystones)
+    "appleskin:uAKA6Laj"                  # 3.0.9
+    "xaeros-minimap:irjR7dHk"             # 26.6.0 (tracking global de jugadores + sync de mundo)
+    "xaeros-world-map:SnQ4SoDe"           # 1.47.0 (tracking global de jugadores en mapa completo)
+    "xaeros-minimap-world-map-waystones-compatibility-forge:k8wIAiWT" # 2.1.0 (server+client; reemplaza 1.0.1 y corrige crash de Warp Plate con Xaero 26.6)
+    "corpse:SElnDbg1"                     # 1.1.22
+    "curios:8lywiRts"                     # 9.6.1
+    "caelus:KsfI4QsR"                     # 7.0.1 (dep Elytra Slot)
+    "elytra-slot:RX6A02W1"                # 9.0.2 (slot de Curios para Elytra + pechera)
+    "charm-of-undying:bfg1ghkD"           # 9.1.0 (slot de Curios para Tótem de Inmortalidad)
+    "comforts:3kpPjcTc"                   # 9.0.5 (sacos de dormir sin mover spawn + hamacas)
+    "puzzles-lib:kmN5PWk9"                # 21.1.66 (dep Easy Anvils/ShulkerBoxes + Visual Workbench)
+    "easy-anvils:fSQSKhdF"                # 21.1.0 (yunques sin límite Too Expensive)
+    "easy-shulker-boxes:OBp8ltOS"         # 21.1.3 (acceso directo a shulkers desde el inventario)
+    "visual-workbench:3646RfLS"           # 21.1.2 (ítems visibles en 3D sobre la mesa de crafteo)
+    "placebo:B5zbSVlT"                    # 9.9.4 (dep Apothic Attributes + Apothic Enchanting)
+    "apothic-attributes:64fZbLnj"         # 2.11.0 (panel de estadísticas del jugador + dep Enchanting)
+    "apothic-enchanting:JAQJkLJ1"         # 1.6.4 (estanterías progresivas y Biblioteca de Encantamientos)
+    "moonlight:KHSPaB1X"                  # 3.9.12 (dep Supplementaries + Amendments)
+    "supplementaries:J8GtmkEY"            # 4.1.10 (decoración y mecánicas Vanilla+)
+    "amendments:wlX22zbF"                 # 2.3.8 (mejoras sutiles a bloques vanilla)
+    "sophisticated-core:PeNbsoQ2"         # 1.5.56.2569
+    "sophisticated-backpacks:xzuJatcv"    # 3.26.30.2324
+    "sophisticated-storage:Ei1U3QCK"      # 1.6.33.2306 (cofres y barriles mejorables + Storage Controller)
+    "construction-sticks:HVUkpyhj"        # 1.5.1 (varitas para construir/demoler rápido usando mochilas y shulkers)
+    "just-hammers:SobtrAG5"               # 21.1.4 (martillos 3x3 balanceados para minar y aplanar)
+    "cobweb:c10AZba0"                     # 1.4.0 (dep Soul Fire'd)
+    "prometheus-api:zedA2rPJ"             # 1.2.5 (dep Soul Fire'd)
+    "soul-fire-d:j16Kori6"                # 6.1.0 (fuego azul funcional, Soul Fire Aspect y Soul Flame)
+    "farmers-delight:XTVZDOol"            # 1.3.4 (cocina y granja)
+    "balm:b9HO7oBA"                       # 21.0.68 (dep Waystones + TrashSlot)
+    "waystones:EpHwPiaA"                  # 21.1.48 (teletransporte con obeliscos)
+    "trashslot:HY8Ybozd"                  # 21.1.11 (papelera en inventario)
+    "lootr:ptToQiRD"                      # 1.11.38.128 (cofres individuales por jugador en dungeons)
+
+    # Aventura, dimensiones, barcos, armas y jefes
+    "geckolib:k7D9pAsm"                   # 4.9.6 (SWEM + Aquamirae + Enderman Overhaul + Mowzie's Mobs)
+    "resourceful-lib:x99nCLTm"            # 3.0.12 (dep Enderman Overhaul + Bumblezone)
+    "enderman-overhaul:TH9YXp9r"          # 2.0.3 (endermen por bioma)
+    "the-bumblezone:vFO7yT81"             # 7.20.5 (dimensión colmena gigante)
+    "corgilib:Za7PInLk"                   # 5.0.0.10 (dep Enhanced Celestials 2)
+    "data-anchor:WwTx4TaQ"                # 2.0.0.18 (dep Enhanced Celestials 2)
+    "enhanced-celestials-2-core:b5tyRnjL" # 2.0.3.4 (motor de eventos lunares)
+    "enhanced-celestials-2-default-lunar-events:oqNjcnKK" # 2.0.1.4 (Blood/Harvest/Blue Moon)
+    "mowzies-mobs:xgAXTl17"               # 1.8.2 (jefes icónicos: Ferrous Wroughtnaut, Umvuthi, Frostmaw, Sculptor)
+    "mutant-monsters:dauEcrnZ"            # 21.1.1 (4 mutantes técnicos en Overworld; reutiliza Puzzles Lib)
+    "illager-invasion:9bEpNrvK"           # 21.1.6 (nuevos Illagers y raids más exigentes; reutiliza Puzzles Lib)
+    "lionfish-api:fTRMVgyZ"               # 3.1 (dep L_Ender's Cataclysm)
+    "l_enders-cataclysm:PsPYpoCC"         # 3.33 (dungeons y jefes endgame)
+    "small-ships:2iLK0Wz6"                # 2.0.2
+    "fragmentum:7eF6sqOL"                 # 5.6.0 (dep Aquamirae)
+    "aquamirae:lKu7coya"                  # 7.2.13
+    "architectury-api:xGfBrBzj"           # 13.0.12 (dep Simply Swords)
+    "kotlin-for-forge:v0NdfFtE"           # 5.14.0 (dep Fzzy Config)
+    "fzzy-config:jRuOkBAG"                # 0.7.7 (dep Simply Swords)
+    "simply-tooltips:Zb6dytvm"            # 0.1.5 (dep Simply Swords)
+    "simply-swords:nS0Yahr5"              # 1.70.2
+    "playeranimator:HJZB6bmA"             # 2.0.4 (dep Better Combat)
+    "better-combat:VhIOvcXP"              # 2.4.0 (combos, animaciones y alcance real; sinergia nativa con Simply Swords)
+    "endrem:Xzg42PX9"                     # 6.3.0
+    "artifacts:lMfuK0o7"                  # 13.2.5
+    "deeperdarker:TuD0Zvi3"               # 1.4.1
+  ];
+
+  serverOnlyCurseforge = [
+    "incendium:5962249"                   # Incendium 5.4.4 (100% server-side; reemplaza Amplified Nether con biomas y castillos difíciles)
+  ];
+
+  sharedCurseforge = [
+    "alltheleaks:10671851"                # alltheleaks 2.0.0 (corrige memory leaks en servidor y clientes gama baja)
+    "star-worm-equestrian:10451054"       # swem 7.0.1
+    "iceandfire-ce:10404828"              # IceAndFireCE 2.2.3
+    "uranus:10400162"                     # uranus 3.0
+    "jupiter:7738312"                     # jupiter 2.3.7
+    "the-twilight-forest:7797302"         # twilightforest 4.8.3345 (dimensión clásica de jefes)
+    "cupboard:10414983"                   # cupboard 4.4 (dep Savage Ender Dragon)
+    "savage-ender-dragon:9615234"         # dragonfight 5.1 (rework de la pelea del Ender Dragon, escalado multiplayer)
+  ];
+
+  # Descargas directas:
+  # - swcore 7.0.1: mc-image-helper arma mal la URL CDN para File IDs de 8 dígitos con allowModDistribution=false (403)
+  # - LuckPerms 5.4.150: la 5.4.140 etiquetada para 1.21.1 crashea el login en NeoForge 21.1.x ("Capability has not been initialised")
+  serverOnlyDirectMods = [
+    "https://cdn.modrinth.com/data/Vebnzrzj/versions/dKAPoPGd/LuckPerms-NeoForge-5.4.150.jar"
+  ];
+
+  sharedDirectMods = [
+    "https://mediafilez.forgecdn.net/files/10451/12/swcore_neoforge_1.21.1_7.0.1.jar"
+  ];
+
+  computedServerVersion = builtins.substring 0 8 (
+    builtins.hashString "sha256" (
+      builtins.unsafeDiscardStringContext (
+        builtins.toJSON {
+          inherit sharedModrinth sharedCurseforge sharedDirectMods;
+          guide = toString guideBookJar;
+          syncCheck = toString syncCheckJar;
+        }
+      )
+    )
+  );
 in
 {
+  neit.server.sync.serverVersion = computedServerVersion;
+
   sops.secrets.minecraft_cf_api_key = { };
 
   sops.templates."minecraft-neoforge.env" = {
@@ -87,156 +265,13 @@ in
 
       # Mods desde Modrinth fijados por version_id (100% reproducible, coincide 1:1 con los clientes)
       MODRINTH_DOWNLOAD_DEPENDENCIES = "required";
-      MODRINTH_PROJECTS = builtins.concatStringsSep "," [
-        # Rendimiento y diagnósticos
-        "lithium:DDUrRVCA"                    # 0.15.4
-        "ferrite-core:x7kQWVju"               # 7.0.3
-        "modernfix:sKWZJdbL"                  # 5.29.2
-        "spark:v5qtqRQi"                      # 1.10.124
-        "chunky:LuFhm4eU"                     # 1.4.23
-        "servercore:6N9hXiRa"                 # 1.5.19
-        "alternate-current:PCNyL6v4"          # 1.9.0
-        "resourceful-config:lSbyRD6v"         # 3.0.11 (dep structure-layout-optimizer)
-        "structure-layout-optimizer:aLLYkEeX" # 1.0.14
-        "krypton-fnp:SUeOFygw"                # 0.2.28.1
-        "clumps:jo7lDoK4"                     # 19.0.0.1
-        "noisiumforked:VviuomrA"              # 2.7.0 (fork mantenido; acelera generación con Terralith + Tectonic)
-        "async-locator-refined:zHBIpxJZ"      # 1.6.0 (ejecuta /locate biome/structure y mapas de exploración de forma asíncrona)
-
-        # Social, administración e interfaz
-        "simple-voice-chat:1xbK8gcD"          # 2.6.28
-        "directauth:xeWBdt5i"                 # 1.3.3
-        "skinrestorer:VW4OYPBP"               # 2.11.1
-        "worldedit:WTAFvuRx"                  # 7.3.8
-        "flan:LBSl6w7X"                       # 1.12.9
-        "essentialcommands:P4CE47vz"          # 1.0.0
-        "tab-was-taken:y9CxPRiX"              # 5.5.1
-        "luckperms-chat:mH7UFkG7"             # 1.21.1-3
-        "elite-holograms:WoHufWTq"            # 1.3.0
-        "patchouli:BIogJv2D"                  # 1.21.1-93
-
-        # Bromas y social (server-side)
-        "server-side-trolling:b8rJD1W5"       # 1.0.0 (comandos de broma OP)
-        "message-arrows:7V0hf28A"             # 1.0.2 (flechas/tridentes con mensajes flotantes)
-        "any-hat:mO7Yo5T3"                    # 3.0.6 (/trigger hat)
-        "sit-anywhere:4yjZB5K0"               # 3.1.0 (sentarse en bloques/escaleras)
-        "fallingtree:wxGXaJMA"                # 1.21.1.11 (tala de árboles con tiempo escalado)
-        "jamlib:n6UM6TcS"                     # 1.3.6 (dep RightClickHarvest)
-        "rightclickharvest:HyE2GtVg"          # 4.7.2 (cosecha y replantado con clic derecho)
-        "collective:KbNtpjar"                 # 9.8 (dep Healing Campfire)
-        "healing-campfire:G45nphok"           # 7.2 (fogatas curativas)
-
-        # HUD, QoL y supervivencia
-        "mezzconfig:SRjy4ICI"                 # 0.7.6 (dep JEI)
-        "jei:Eynzc0hl"                        # 19.76.1.484
-        "jade:j3kLnyzH"                       # 15.11.0
-        "jade-addons-forge:O3F6Dkle"          # 6.1.2 (soporte extra HUD para Lootr y Waystones)
-        "appleskin:uAKA6Laj"                  # 3.0.9
-        "xaeros-minimap:irjR7dHk"             # 26.6.0 (tracking global de jugadores + sync de mundo)
-        "xaeros-world-map:SnQ4SoDe"           # 1.47.0 (tracking global de jugadores en mapa completo)
-        "xaeros-minimap-world-map-waystones-compatibility-forge:k8wIAiWT" # 2.1.0 (server+client; reemplaza 1.0.1 y corrige crash de Warp Plate con Xaero 26.6)
-        "distanthorizons:tEprc6zx"            # 3.5.0 (LODs server-side; opcional en clientes vía perfil Ultra)
-        "corpse:SElnDbg1"                     # 1.1.22
-        "curios:8lywiRts"                     # 9.6.1
-        "caelus:KsfI4QsR"                     # 7.0.1 (dep Elytra Slot)
-        "elytra-slot:RX6A02W1"                # 9.0.2 (slot de Curios para Elytra + pechera)
-        "charm-of-undying:bfg1ghkD"           # 9.1.0 (slot de Curios para Tótem de Inmortalidad)
-        "comforts:3kpPjcTc"                   # 9.0.5 (sacos de dormir sin mover spawn + hamacas)
-        "puzzles-lib:kmN5PWk9"                # 21.1.66 (dep Easy Anvils/ShulkerBoxes + Visual Workbench)
-        "easy-anvils:fSQSKhdF"                # 21.1.0 (yunques sin límite Too Expensive)
-        "easy-shulker-boxes:OBp8ltOS"         # 21.1.3 (acceso directo a shulkers desde el inventario)
-        "visual-workbench:3646RfLS"           # 21.1.2 (ítems visibles en 3D sobre la mesa de crafteo)
-        "placebo:B5zbSVlT"                    # 9.9.4 (dep Apothic Attributes + Apothic Enchanting)
-        "apothic-attributes:64fZbLnj"         # 2.11.0 (panel de estadísticas del jugador + dep Enchanting)
-        "apothic-enchanting:JAQJkLJ1"         # 1.6.4 (estanterías progresivas y Biblioteca de Encantamientos)
-        "moonlight:KHSPaB1X"                  # 3.9.12 (dep Supplementaries + Amendments)
-        "supplementaries:J8GtmkEY"            # 4.1.10 (decoración y mecánicas Vanilla+)
-        "amendments:wlX22zbF"                 # 2.3.8 (mejoras sutiles a bloques vanilla)
-        "sophisticated-core:PeNbsoQ2"         # 1.5.56.2569
-        "sophisticated-backpacks:xzuJatcv"    # 3.26.30.2324
-        "sophisticated-storage:Ei1U3QCK"      # 1.6.33.2306 (cofres y barriles mejorables + Storage Controller)
-        "construction-sticks:HVUkpyhj"        # 1.5.1 (varitas para construir/demoler rápido usando mochilas y shulkers)
-        "just-hammers:SobtrAG5"               # 21.1.4 (martillos 3x3 balanceados para minar y aplanar)
-        "cobweb:c10AZba0"                     # 1.4.0 (dep Soul Fire'd)
-        "prometheus-api:zedA2rPJ"             # 1.2.5 (dep Soul Fire'd)
-        "soul-fire-d:j16Kori6"                # 6.1.0 (fuego azul funcional, Soul Fire Aspect y Soul Flame)
-        "farmers-delight:XTVZDOol"            # 1.3.4 (cocina y granja)
-        "balm:b9HO7oBA"                       # 21.0.68 (dep Waystones + TrashSlot)
-        "waystones:EpHwPiaA"                  # 21.1.48 (teletransporte con obeliscos)
-        "trashslot:HY8Ybozd"                  # 21.1.11 (papelera en inventario)
-        "lootr:ptToQiRD"                      # 1.11.38.128 (cofres individuales por jugador en dungeons)
-
-        # Generación de mundo y estructuras (100% server-side: 0 MB en clientes gama baja)
-        "lithostitched:cZu4cHY3"              # 1.8.1 (dep Terralith + Tectonic)
-        "terralith:IY93YaEe"                  # 2.6.2 (+85 biomas con bloques vanilla)
-        "tectonic:n4iyW7aB"                   # 3.0.28 (montañas, continentes y cuevas realistas)
-        "nullscape:3fv8O3xX"                  # 1.2.14 (End vertical compatible con End Remastered)
-        "cloth-config:hKRoaPL6"               # 15.0.166 (dep Cristel Lib en servidor y BetterF3 en cliente)
-        "cristel-lib:Sduz0AWP"                # 3.1.7 (dep server-side de Towns and Towers)
-        "towns-and-towers:DZxwgj6V"           # 1.13.11 (aldeas y puestos pillager por bioma)
-        "when-dungeons-arise-seven-seas:erk04BGa" # 1.0.4
-        "tidal-towns:ahvrY85Y"                # 2.0
-        "yungs-api:2prKITKh"                  # 5.1.9
-        "yungs-better-ocean-monuments:yFjEcj2g"   # 4.1.2
-        "yungs-better-dungeons:D6aZn0Em"      # 5.1.4
-        "yungs-better-nether-fortresses:iopJiJQp" # 3.1.5
-        "yungs-better-strongholds:8U0dIfSM"   # 5.1.3
-        "yungs-better-mineshafts:Go3nbneL"    # 5.1.1
-        "yungs-better-desert-temples:GQ9iNWkI" # 4.1.5
-        "yungs-better-jungle-temples:P00i2hJn" # 3.1.2
-        "yungs-better-witch-huts:AvedwcIe"    # 4.1.1
-        "yungs-better-end-island:I52NZ1qK"    # 3.1.2
-        "dungeons-and-taverns:BYUUUeZA"       # 4.4.4
-
-        # Aventura, dimensiones, barcos, armas y jefes
-        "geckolib:k7D9pAsm"                   # 4.9.6 (SWEM + Aquamirae + Enderman Overhaul + Mowzie's Mobs)
-        "resourceful-lib:x99nCLTm"            # 3.0.12 (dep Enderman Overhaul + Bumblezone)
-        "enderman-overhaul:TH9YXp9r"          # 2.0.3 (endermen por bioma)
-        "the-bumblezone:vFO7yT81"             # 7.20.5 (dimensión colmena gigante)
-        "corgilib:Za7PInLk"                   # 5.0.0.10 (dep Enhanced Celestials 2)
-        "data-anchor:WwTx4TaQ"                # 2.0.0.18 (dep Enhanced Celestials 2)
-        "enhanced-celestials-2-core:b5tyRnjL" # 2.0.3.4 (motor de eventos lunares)
-        "enhanced-celestials-2-default-lunar-events:oqNjcnKK" # 2.0.1.4 (Blood/Harvest/Blue Moon)
-        "mowzies-mobs:xgAXTl17"               # 1.8.2 (jefes icónicos: Ferrous Wroughtnaut, Umvuthi, Frostmaw, Sculptor)
-        "mutant-monsters:dauEcrnZ"            # 21.1.1 (4 mutantes técnicos en Overworld; reutiliza Puzzles Lib)
-        "illager-invasion:9bEpNrvK"           # 21.1.6 (nuevos Illagers y raids más exigentes; reutiliza Puzzles Lib)
-        "lionfish-api:fTRMVgyZ"               # 3.1 (dep L_Ender's Cataclysm)
-        "l_enders-cataclysm:PsPYpoCC"         # 3.33 (dungeons y jefes endgame)
-        "small-ships:2iLK0Wz6"                # 2.0.2
-        "fragmentum:7eF6sqOL"                 # 5.6.0 (dep Aquamirae)
-        "aquamirae:lKu7coya"                  # 7.2.13
-        "architectury-api:xGfBrBzj"           # 13.0.12 (dep Simply Swords)
-        "kotlin-for-forge:v0NdfFtE"           # 5.14.0 (dep Fzzy Config)
-        "fzzy-config:jRuOkBAG"                # 0.7.7 (dep Simply Swords)
-        "simply-tooltips:Zb6dytvm"            # 0.1.5 (dep Simply Swords)
-        "simply-swords:nS0Yahr5"              # 1.70.2
-        "playeranimator:HJZB6bmA"             # 2.0.4 (dep Better Combat)
-        "better-combat:VhIOvcXP"              # 2.4.0 (combos, animaciones y alcance real; sinergia nativa con Simply Swords)
-        "endrem:Xzg42PX9"                     # 6.3.0
-        "artifacts:lMfuK0o7"                  # 13.2.5
-        "deeperdarker:TuD0Zvi3"               # 1.4.1
-      ];
+      MODRINTH_PROJECTS = builtins.concatStringsSep "," (serverOnlyModrinth ++ sharedModrinth);
 
       # Mods desde CurseForge fijados por file_id (usa CF_API_KEY de sops-nix)
-      CURSEFORGE_FILES = builtins.concatStringsSep "," [
-        "alltheleaks:10671851"                # alltheleaks 2.0.0 (corrige memory leaks en servidor y clientes gama baja)
-        "incendium:5962249"                   # Incendium 5.4.4 (100% server-side; reemplaza Amplified Nether con biomas y castillos difíciles)
-        "star-worm-equestrian:10451054"       # swem 7.0.1
-        "iceandfire-ce:10404828"              # IceAndFireCE 2.2.3
-        "uranus:10400162"                     # uranus 3.0
-        "jupiter:7738312"                     # jupiter 2.3.7
-        "the-twilight-forest:7797302"         # twilightforest 4.8.3345 (dimensión clásica de jefes)
-        "cupboard:10414983"                   # cupboard 4.4 (dep Savage Ender Dragon)
-        "savage-ender-dragon:9615234"         # dragonfight 5.1 (rework de la pelea del Ender Dragon, escalado multiplayer)
-      ];
+      CURSEFORGE_FILES = builtins.concatStringsSep "," (serverOnlyCurseforge ++ sharedCurseforge);
 
-      # Descargas directas:
-      # - swcore 7.0.1: mc-image-helper arma mal la URL CDN para File IDs de 8 dígitos con allowModDistribution=false (403)
-      # - LuckPerms 5.4.150: la 5.4.140 etiquetada para 1.21.1 crashea el login en NeoForge 21.1.x ("Capability has not been initialised")
-      MODS = builtins.concatStringsSep "," [
-        "https://mediafilez.forgecdn.net/files/10451/12/swcore_neoforge_1.21.1_7.0.1.jar"
-        "https://cdn.modrinth.com/data/Vebnzrzj/versions/dKAPoPGd/LuckPerms-NeoForge-5.4.150.jar"
-      ];
+      # Descargas directas
+      MODS = builtins.concatStringsSep "," (sharedDirectMods ++ serverOnlyDirectMods);
     };
   };
 
@@ -245,9 +280,28 @@ in
 
   # Aplica ajustes de mods antes de iniciar el contenedor si las configs ya fueron generadas
   systemd.services.podman-mc-neoforge.preStart = lib.mkAfter ''
-    # Instala/actualiza el libro guía Patchouli del servidor en mods/
+    # Instala/actualiza el libro guía Patchouli y el verificador de versión ShulkerSync en mods/
     ${pkgs.coreutils}/bin/install -d -m 0755 -o 1000 -g 1000 /srv/minecraft-neoforge/mods
     ${pkgs.coreutils}/bin/install -m 0644 -o 1000 -g 1000 ${guideBookJar} /srv/minecraft-neoforge/mods/neit-guide-1.0.0.jar
+    ${pkgs.coreutils}/bin/install -m 0644 -o 1000 -g 1000 ${syncCheckJar} /srv/minecraft-neoforge/mods/neit-sync-check-1.0.0.jar
+
+    # Escribe las versiones esperadas para Better Compatibility Checker y neit-sync-check
+    ${pkgs.coreutils}/bin/install -d -m 0755 -o 1000 -g 1000 /srv/minecraft-neoforge/config
+    cat > /srv/minecraft-neoforge/config/bcc-common.toml <<'BCC_EOF'
+[general]
+	modpackName = "${config.neit.server.name}"
+	modpackVersion = "${config.neit.server.sync.modpackVersion}"
+	useMetadata = false
+BCC_EOF
+    ${pkgs.coreutils}/bin/chown 1000:1000 /srv/minecraft-neoforge/config/bcc-common.toml
+
+    cat > /srv/minecraft-neoforge/config/neit-sync-check.toml <<'SYNC_EOF'
+# Generado automáticamente por Nix (no editar manualmente)
+server_version = "${config.neit.server.sync.serverVersion}"
+client_version = "${config.neit.server.sync.clientVersion}"
+SYNC_EOF
+    ${pkgs.coreutils}/bin/chown 1000:1000 /srv/minecraft-neoforge/config/neit-sync-check.toml
+
     # Limpia mods retirados/reemplazados (tnt-throw, Enhanced Celestials v1, Noisium 2.3, Amplified Nether reemplazado por Incendium, EasyMagic reemplazado por Apothic Enchanting)
     rm -f /srv/minecraft-neoforge/mods/tnt-throw-*.jar
     rm -f /srv/minecraft-neoforge/mods/Enhanced-Celestials-NeoForge-*.jar
@@ -401,11 +455,11 @@ in
       ${pkgs.coreutils}/bin/chown 1000:1000 "$ws_cfg"
     fi
 
-    # Mantiene el holograma `teclas` sincronizado con los controles sin conflictos de ShulkerSync
+    # Mantiene los hologramas `teclas` y `guia` sincronizados con la configuración actual del servidor
     holograms_cfg="/srv/minecraft-neoforge/config/eliteholograms/holograms.json"
     if [ -f "$holograms_cfg" ]; then
       ${pkgs.jq}/bin/jq '
-        if has("teclas") then
+        (if has("teclas") then
           .teclas.lines = [
             "&b✦ &e&lTECLAS ÚTILES &b✦",
             "&7&m",
@@ -414,7 +468,16 @@ in
             "&bX &7Zoom &8| &b- &7Muertes &8| &bL &7Logros &8| &bR / U &7Recetas (JEI)",
             "&bH / G &7Caballo SWEM &8| &b; &7Alforjas &8| &bR &7Velas barco"
           ]
-        else . end
+        else . end) |
+        (if has("guia") then
+          .guia.lines = [
+            "&b✦ &a&lLIBRO GUÍA &b✦",
+            "&7&m",
+            "&e&lClick derecho",
+            "&fpara recibirlo",
+            "&7O usá &b/guide &8/ &b/guia &7para abrirla sin ocupar lugar"
+          ]
+        else . end)
       ' "$holograms_cfg" > "$holograms_cfg.tmp" && mv "$holograms_cfg.tmp" "$holograms_cfg"
       ${pkgs.coreutils}/bin/chown 1000:1000 "$holograms_cfg"
     fi

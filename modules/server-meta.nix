@@ -69,6 +69,30 @@ in
         description = "SIMULATION_DISTANCE del servidor de Minecraft.";
       };
     };
+
+    # Versiones automáticas derivadas en Nix para BCC y neit-sync-check:
+    # - serverVersion: hash de mods compartidos (cambio = actualización obligatoria en login)
+    # - clientVersion: hash de mods/configs exclusivos de cliente (cambio = aviso opcional)
+    sync = {
+      serverVersion = lib.mkOption {
+        type = lib.types.str;
+        default = "00000000";
+        description = "Hash corto de mods compartidos servidor+cliente (bloquea ingreso si difiere).";
+      };
+
+      clientVersion = lib.mkOption {
+        type = lib.types.str;
+        default = "00000000";
+        description = "Hash corto de mods/configs exclusivos de cliente (aviso opcional si difiere).";
+      };
+
+      modpackVersion = lib.mkOption {
+        type = lib.types.str;
+        readOnly = true;
+        default = "${config.neit.server.sync.serverVersion}-${config.neit.server.sync.clientVersion}";
+        description = "Versión combinada publicada en Better Compatibility Checker (server-client).";
+      };
+    };
   };
 
   config.assertions = [

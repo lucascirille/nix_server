@@ -1,10 +1,17 @@
-# Derivación pura (no es un módulo NixOS) que empaqueta el libro guía Patchouli en un .jar
-# sin código Java (`lowcodefml`). Consumida por minecraft.nix y enlazada por shulkersync.nix.
+# Derivación pura (no es un módulo NixOS) que empaqueta el libro guía Patchouli y registra
+# los comandos `/guide` y `/guia` (abren la guía directo en pantalla sin ocupar slot).
+# Compila con `jdk21_headless` + stubs verificados contra NeoForge 21.1.268 y Patchouli 1.21.1-93.
+# Consumida por minecraft.nix y enlazada por shulkersync.nix.
 { pkgs, serverName ? "Survival NeoForge" }:
 
 let
   bookId = "guia_servidor";
   ns = "neit_guide";
+
+  bccLangJson = builtins.toJSON {
+    "bcc.gui.tooltip.compatible_server" = "§a¡Tu modpack está al día!\n§3Servidor: %s\n§2Tu cliente: %s";
+    "bcc.gui.tooltip.incompatible_server" = "§6¡Hay una actualización disponible!\n§eAbrí ShulkerSync para actualizar\n \n§4Servidor: %s\n§4Tu cliente: %s";
+  };
 
   # Contenido completo del libro Patchouli (en_us actúa como fallback universal para todos los idiomas)
   files = {
@@ -17,7 +24,7 @@ let
 
     "data/${ns}/patchouli_books/${bookId}/book.json" = builtins.toJSON {
       name = "Guía ${serverName}";
-      landing_text = "¡Bienvenido a $(#FFAA00)$(l)${serverName}$()!$(br2)Esta guía opcional resume $(3)comandos, teclas y los mods principales$() para que explores a tu ritmo sin perderte.$(br2)$(7)Tip rápido: en tu inventario apretá $(l)R$() sobre un ítem para ver cómo se craftea y $(l)U$() para ver sus usos.";
+      landing_text = "¡Bienvenido a $(#FFAA00)$(l)${serverName}$()!$(br2)Esta guía opcional resume $(3)comandos, teclas y los mods principales$() para que explores a tu ritmo sin perderte.$(br2)$(7)Tip rápido: abrí esta guía cuando quieras con $(l)/guide$() (o $(l)/guia$()) sin ocupar espacio, y apretá $(l)R$() / $(l)U$() en tu inventario para ver recetas y usos.";
       version = 1;
       book_texture = "patchouli:textures/gui/book_cyan.png";
       model = "patchouli:book_cyan";
@@ -60,7 +67,7 @@ let
         {
           type = "patchouli:text";
           title = "Comandos del Servidor";
-          text = "$(l)Cuenta (DirectAuth):$()$(br)• /register <clave> <clave>$(br)• /login <clave>$(br2)$(l)Viaje y Social:$()$(br)• /sethome, /home, /spawn, /warps$(br)• /tpa <jugador> y /tpaaccept$(br)• /ec (ender chest) y /craft$(br)• /trigger hat (ítem en la cabeza)$(br)• /trigger sit (sentarse donde estés)";
+          text = "$(l)Cuenta (DirectAuth):$()$(br)• /register <clave> <clave>$(br)• /login <clave>$(br2)$(l)Viaje y Social:$()$(br)• /guide o /guia (abrir esta guía)$(br)• /sethome, /home, /spawn, /warps$(br)• /tpa <jugador> y /tpaaccept$(br)• /ec (ender chest) y /craft$(br)• /trigger hat (ítem en la cabeza)$(br)• /trigger sit (sentarse donde estés)";
         }
         {
           type = "patchouli:text";
@@ -280,12 +287,179 @@ let
         }
       ];
     };
+
+    # Traducción en español del tooltip de Better Compatibility Checker (BCC) en la lista de servidores
+    "assets/bcc/lang/es_ar.json" = bccLangJson;
+    "assets/bcc/lang/es_es.json" = bccLangJson;
+    "assets/bcc/lang/es_mx.json" = bccLangJson;
+    "assets/bcc/lang/es_uy.json" = bccLangJson;
+    "assets/bcc/lang/en_us.json" = bccLangJson;
   };
 
-  # `lowcodefml` carga solo recursos/datos sin clases Java; `IGNORE_ALL_VERSION` evita rechazar clientes sin este mod
+  modJava = ''
+    package com.neit.guide;
+
+    import com.mojang.brigadier.CommandDispatcher;
+    import com.mojang.brigadier.context.CommandContext;
+    import com.mojang.brigadier.exceptions.CommandSyntaxException;
+    import net.minecraft.commands.CommandSourceStack;
+    import net.minecraft.commands.Commands;
+    import net.minecraft.resources.ResourceLocation;
+    import net.minecraft.server.level.ServerPlayer;
+    import net.neoforged.bus.api.IEventBus;
+    import net.neoforged.fml.common.Mod;
+    import net.neoforged.neoforge.common.NeoForge;
+    import net.neoforged.neoforge.event.RegisterCommandsEvent;
+    import vazkii.patchouli.api.PatchouliAPI;
+
+    @Mod("${ns}")
+    public final class NeitGuideMod {
+      private static final ResourceLocation GUIDE_BOOK_ID =
+          ResourceLocation.fromNamespaceAndPath("${ns}", "${bookId}");
+
+      public NeitGuideMod(IEventBus modEventBus) {
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, NeitGuideMod::onRegisterCommands);
+      }
+
+      private static void onRegisterCommands(RegisterCommandsEvent event) {
+        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
+        dispatcher.register(Commands.literal("guide").executes(NeitGuideMod::openGuide));
+        dispatcher.register(Commands.literal("guia").executes(NeitGuideMod::openGuide));
+      }
+
+      private static int openGuide(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        PatchouliAPI.get().openBookGUI(player, GUIDE_BOOK_ID);
+        return 1;
+      }
+    }
+  '';
+
+  # Stubs mínimos solo de compilación (NO se incluyen en el .jar final);
+  # firmas exactas verificadas contra NeoForge 21.1.268, Minecraft 1.21.1, Brigadier 1.3.10 y Patchouli 1.21.1-93.
+  stubs = {
+    "net/neoforged/fml/common/Mod.java" = ''
+      package net.neoforged.fml.common;
+      import java.lang.annotation.*;
+      @Retention(RetentionPolicy.RUNTIME)
+      @Target(ElementType.TYPE)
+      public @interface Mod { String value(); }
+    '';
+    "net/neoforged/bus/api/Event.java" = ''
+      package net.neoforged.bus.api;
+      public abstract class Event {}
+    '';
+    "net/neoforged/bus/api/IEventBus.java" = ''
+      package net.neoforged.bus.api;
+      import java.util.function.Consumer;
+      public interface IEventBus {
+        <T extends Event> void addListener(Class<T> eventType, Consumer<T> consumer);
+      }
+    '';
+    "net/neoforged/neoforge/common/NeoForge.java" = ''
+      package net.neoforged.neoforge.common;
+      import net.neoforged.bus.api.IEventBus;
+      public final class NeoForge {
+        public static final IEventBus EVENT_BUS = null;
+      }
+    '';
+    "net/neoforged/neoforge/event/RegisterCommandsEvent.java" = ''
+      package net.neoforged.neoforge.event;
+      import com.mojang.brigadier.CommandDispatcher;
+      import net.minecraft.commands.CommandSourceStack;
+      import net.neoforged.bus.api.Event;
+      public class RegisterCommandsEvent extends Event {
+        public CommandDispatcher<CommandSourceStack> getDispatcher() { return null; }
+      }
+    '';
+    "net/minecraft/resources/ResourceLocation.java" = ''
+      package net.minecraft.resources;
+      public final class ResourceLocation {
+        public static ResourceLocation fromNamespaceAndPath(String ns, String path) { return null; }
+      }
+    '';
+    "net/minecraft/server/level/ServerPlayer.java" = ''
+      package net.minecraft.server.level;
+      public class ServerPlayer {}
+    '';
+    "net/minecraft/commands/CommandSourceStack.java" = ''
+      package net.minecraft.commands;
+      import com.mojang.brigadier.exceptions.CommandSyntaxException;
+      import net.minecraft.server.level.ServerPlayer;
+      public class CommandSourceStack {
+        public ServerPlayer getPlayerOrException() throws CommandSyntaxException { return null; }
+      }
+    '';
+    "net/minecraft/commands/Commands.java" = ''
+      package net.minecraft.commands;
+      import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+      public class Commands {
+        public static LiteralArgumentBuilder<CommandSourceStack> literal(String name) { return null; }
+      }
+    '';
+    "com/mojang/brigadier/exceptions/CommandSyntaxException.java" = ''
+      package com.mojang.brigadier.exceptions;
+      public class CommandSyntaxException extends Exception {}
+    '';
+    "com/mojang/brigadier/context/CommandContext.java" = ''
+      package com.mojang.brigadier.context;
+      public class CommandContext<S> {
+        public S getSource() { return null; }
+      }
+    '';
+    "com/mojang/brigadier/Command.java" = ''
+      package com.mojang.brigadier;
+      import com.mojang.brigadier.context.CommandContext;
+      import com.mojang.brigadier.exceptions.CommandSyntaxException;
+      @FunctionalInterface
+      public interface Command<S> {
+        int run(CommandContext<S> context) throws CommandSyntaxException;
+      }
+    '';
+    "com/mojang/brigadier/tree/CommandNode.java" = ''
+      package com.mojang.brigadier.tree;
+      public abstract class CommandNode<S> {}
+    '';
+    "com/mojang/brigadier/tree/LiteralCommandNode.java" = ''
+      package com.mojang.brigadier.tree;
+      public class LiteralCommandNode<S> extends CommandNode<S> {}
+    '';
+    "com/mojang/brigadier/builder/ArgumentBuilder.java" = ''
+      package com.mojang.brigadier.builder;
+      import com.mojang.brigadier.Command;
+      public abstract class ArgumentBuilder<S, T extends ArgumentBuilder<S, T>> {
+        public T executes(Command<S> command) { return null; }
+      }
+    '';
+    "com/mojang/brigadier/builder/LiteralArgumentBuilder.java" = ''
+      package com.mojang.brigadier.builder;
+      public class LiteralArgumentBuilder<S> extends ArgumentBuilder<S, LiteralArgumentBuilder<S>> {}
+    '';
+    "com/mojang/brigadier/CommandDispatcher.java" = ''
+      package com.mojang.brigadier;
+      import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+      import com.mojang.brigadier.tree.LiteralCommandNode;
+      public class CommandDispatcher<S> {
+        public LiteralCommandNode<S> register(LiteralArgumentBuilder<S> command) { return null; }
+      }
+    '';
+    "vazkii/patchouli/api/PatchouliAPI.java" = ''
+      package vazkii.patchouli.api;
+      import net.minecraft.resources.ResourceLocation;
+      import net.minecraft.server.level.ServerPlayer;
+      public class PatchouliAPI {
+        public static IPatchouliAPI get() { return null; }
+        public interface IPatchouliAPI {
+          void openBookGUI(ServerPlayer player, ResourceLocation book);
+        }
+      }
+    '';
+  };
+
+  # `javafml` registra `/guide` y `/guia` además de empaquetar recursos/datos; `IGNORE_ALL_VERSION` evita rechazar clientes antes de `neit-sync-check`
   neoforgeModsToml = ''
-    modLoader="lowcodefml"
-    loaderVersion="[1,)"
+    modLoader="javafml"
+    loaderVersion="[4,)"
     license="MIT"
 
     [[mods]]
@@ -294,6 +468,27 @@ let
     displayName="Guía ${serverName}"
     description="Guía ilustrada en español para el servidor ${serverName}."
     displayTest="IGNORE_ALL_VERSION"
+
+    [[dependencies.${ns}]]
+      modId="neoforge"
+      type="required"
+      versionRange="[21.1,)"
+      ordering="NONE"
+      side="BOTH"
+
+    [[dependencies.${ns}]]
+      modId="minecraft"
+      type="required"
+      versionRange="[1.21.1,1.22)"
+      ordering="NONE"
+      side="BOTH"
+
+    [[dependencies.${ns}]]
+      modId="patchouli"
+      type="required"
+      versionRange="[1.21,)"
+      ordering="NONE"
+      side="BOTH"
   '';
 
   writeFilesCmd = builtins.concatStringsSep "\n" (
@@ -304,15 +499,39 @@ let
       __EOF__
     '') files
   );
+
+  writeStubsCmd = builtins.concatStringsSep "\n" (
+    pkgs.lib.mapAttrsToList (relPath: content: ''
+      mkdir -p "stubs/$(dirname '${relPath}')"
+      cat > "stubs/${relPath}" <<'STUB_EOF'
+      ${content}
+      STUB_EOF
+    '') stubs
+  );
 in
 pkgs.runCommand "neit-guide-1.0.0.jar" {
-  nativeBuildInputs = [ pkgs.zip ];
+  nativeBuildInputs = [ pkgs.jdk21_headless ];
 } ''
   out_dir="$(mktemp -d)"
-  mkdir -p "$out_dir/META-INF"
+  mkdir -p stubs src/com/neit/guide stub-classes "$out_dir/META-INF"
+
+  ${writeStubsCmd}
+
+  cat > src/com/neit/guide/NeitGuideMod.java <<'JAVA_EOF'
+  ${modJava}
+  JAVA_EOF
+
   cat > "$out_dir/META-INF/neoforge.mods.toml" <<'__EOF__'
   ${neoforgeModsToml}
   __EOF__
+
   ${writeFilesCmd}
-  (cd "$out_dir" && zip -q -r "$out" .)
+
+  find stubs -name '*.java' > stub-sources.txt
+  javac --release 21 -d stub-classes @stub-sources.txt
+
+  find src -name '*.java' > mod-sources.txt
+  javac --release 21 -cp stub-classes -d "$out_dir" @mod-sources.txt
+
+  jar --create --file "$out" -C "$out_dir" .
 ''
