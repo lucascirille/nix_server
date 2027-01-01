@@ -844,7 +844,7 @@ let
 
   manifestGenConfig = tomlFormat.generate "shulkersync-manifest-gen.toml" manifestGenData;
 
-  # Hash automático de todos los mods/configs/perfiles exclusivos de cliente (cambios aquí disparan aviso opcional)
+  # Hash automático de todos los mods/configs/perfiles/teclas exclusivos de cliente (cambios aquí disparan aviso opcional)
   computedClientVersion = builtins.substring 0 8 (
     builtins.hashString "sha256" (
       builtins.toJSON {
@@ -856,6 +856,7 @@ let
           ;
         client_extras = manifestGenData.client_extras;
         optional_groups = manifestGenData.optional_groups;
+        recommended_keybinds = manifestGenData.recommended_keybinds;
       }
     )
   );
