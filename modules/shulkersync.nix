@@ -13,12 +13,22 @@ let
     inherit pkgs;
   };
 
-  # Configs de versión para Better Compatibility Checker y neit-sync-check (siempre sincronizadas con Nix)
+  # Configs de versión para Better Compatibility Checker y neit-sync-check (siempre sincronizadas con Nix).
+  # Formato idéntico al que escribe NeoForge NightConfig para evitar reescrituras y falsos "cambios pendientes".
   bccConfigContent = ''
+    #General settings
     [general]
+    	#The name of the modpack
     	modpackName = "${serverName}"
+    	#The version of the modpack
     	modpackVersion = "${config.neit.server.sync.modpackVersion}"
+    	#Use the metadata.json to determine the modpack version
+    	#ONLY ENABLE THIS IF YOU KNOW WHAT YOU ARE DOING
     	useMetadata = false
+    	#modpackProjectID is now deprecated and will be removed soon
+    	# Default: 0
+    	# Range: > 0
+    	modpackProjectID = 0
   '';
   bccConfigFile = pkgs.writeText "bcc-common.toml" bccConfigContent;
 
@@ -29,15 +39,26 @@ let
   '';
   syncCheckConfigFile = pkgs.writeText "neit-sync-check.toml" syncCheckConfigContent;
 
-  # Config inicial de Sodium Dynamic Lights: habilita luces dinámicas (incluye antorchas tiradas con Q) en todos los perfiles
+  # Config inicial de Sodium Dynamic Lights: habilita luces dinámicas (incluye antorchas tiradas con Q) en todos los perfiles.
+  # Formato exacto de NeoForge NightConfig para mantener estable el hash SHA-256 tras iniciar Minecraft.
   dynamicLightsConfigContent = ''
     [sodiumdynamiclights]
+    	#Lighting mode
+    	#Allowed Values: OFF, SLOW, FAST, REALTIME
     	mode = "FAST"
+    	#Enable entities light source.
     	entities = true
+    	#Enable first-person player light source.
     	self = true
+    	#Enable block entities light source.
     	block_entities = true
+    	#Enables water-sensitive light sources check. This means that water-sensitive items will not light up when submerged in water.
     	water_sensitive_check = true
+    	#TNT lighting mode. May be off, simple or fancy.
+    	#Allowed Values: OFF, SIMPLE, FANCY
     	tnt = "SIMPLE"
+    	#Creeper lighting mode. May be off, simple or fancy.
+    	#Allowed Values: OFF, SIMPLE, FANCY
     	creeper = "SIMPLE"
   '';
   dynamicLightsConfigFile = pkgs.writeText "sodiumdynamiclights-client.toml" dynamicLightsConfigContent;
@@ -451,6 +472,13 @@ let
         group = "Villager Recruits";
         context = "world";
       }
+      {
+        key = "key_key.firstperson.toggle";
+        value = "key.keyboard.f12";
+        label = "Alternar cuerpo en 1ª persona (libera F6 para dragón)";
+        group = "First-Person Model";
+        context = "world";
+      }
     ];
 
     paths = {
@@ -610,6 +638,18 @@ let
       {
         source = "modrinth";
         version_id = "wu7rqD9A"; # Not Enough Animations 1.12.8 (animaciones en 3ª persona)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "UnFqHSAN"; # First-Person Model 2.8.0 (cuerpo y animaciones visibles en 1ª persona; usa Not Enough Animations)
+        target_dir = "mods";
+        category = "client_visuals";
+      }
+      {
+        source = "modrinth";
+        version_id = "XGN44vPK"; # Munch 1.0.6 (animaciones de mordidas y sorbos para todas las comidas/bebidas, incluido Farmer's Delight)
         target_dir = "mods";
         category = "client_visuals";
       }
