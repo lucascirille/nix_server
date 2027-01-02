@@ -39,30 +39,6 @@ let
   '';
   syncCheckConfigFile = pkgs.writeText "neit-sync-check.toml" syncCheckConfigContent;
 
-  # Config inicial de Sodium Dynamic Lights: habilita luces dinámicas (incluye antorchas tiradas con Q) en todos los perfiles.
-  # Formato exacto de NeoForge NightConfig para mantener estable el hash SHA-256 tras iniciar Minecraft.
-  dynamicLightsConfigContent = ''
-    [sodiumdynamiclights]
-    	#Lighting mode
-    	#Allowed Values: OFF, SLOW, FAST, REALTIME
-    	mode = "FAST"
-    	#Enable entities light source.
-    	entities = true
-    	#Enable first-person player light source.
-    	self = true
-    	#Enable block entities light source.
-    	block_entities = true
-    	#Enables water-sensitive light sources check. This means that water-sensitive items will not light up when submerged in water.
-    	water_sensitive_check = true
-    	#TNT lighting mode. May be off, simple or fancy.
-    	#Allowed Values: OFF, SIMPLE, FANCY
-    	tnt = "SIMPLE"
-    	#Creeper lighting mode. May be off, simple or fancy.
-    	#Allowed Values: OFF, SIMPLE, FANCY
-    	creeper = "SIMPLE"
-  '';
-  dynamicLightsConfigFile = pkgs.writeText "sodiumdynamiclights-client.toml" dynamicLightsConfigContent;
-
   # Config de traducciones de Enhanced Celestials 2: evita los avisos `/ecc translate config` y `/ecc translate contribute`
   ec2TranslationsConfigContent = ''
     {
@@ -490,6 +466,27 @@ let
         group = "First-Person Model";
         context = "world";
       }
+      {
+        key = "key_key.beltborne_lanterns.toggle_lantern";
+        value = "key.keyboard.h";
+        label = "Colgar/sacar farol del cinturón (libera B para mochila)";
+        group = "Beltborne Lanterns";
+        context = "world";
+      }
+      {
+        key = "key_key.sophisticatedsorter.sort";
+        value = "key.keyboard.f4";
+        label = "Ordenar inventario/cofre (libera R para recetas en JEI)";
+        group = "Sophisticated Sorter";
+        context = "gui";
+      }
+      {
+        key = "key_key.sophisticatedsorter.disable";
+        value = "key.keyboard.unknown";
+        label = "Ocultar botones de orden (desactivado; libera U para usos en JEI)";
+        group = "Sophisticated Sorter";
+        context = "gui";
+      }
     ];
 
     paths = {
@@ -737,19 +734,7 @@ let
       }
       {
         source = "modrinth";
-        version_id = "EmO1J3rE"; # Sodium Options API 2.2.1 (dep Sodium Dynamic Lights)
-        target_dir = "mods";
-        category = "client_mod";
-      }
-      {
-        source = "modrinth";
-        version_id = "fqFbbxlH"; # TxniLib 2.1.0 (dep Sodium Dynamic Lights)
-        target_dir = "mods";
-        category = "client_mod";
-      }
-      {
-        source = "modrinth";
-        version_id = "4cI3bWuZ"; # Sodium Dynamic Lights 2.0.2
+        version_id = "bOIG2u1l"; # LambDynamicLights 4.8.12+1.21.1 (luces dinámicas oficiales nativas NeoForge + Sodium + Beltborne Lanterns; FANCY activo por defecto)
         target_dir = "mods";
         category = "client_mod";
       }
@@ -781,8 +766,8 @@ let
 
     # Overrides manuales:
     # - Distant Horizons: corre en el servidor para LODs, opcional en clientes (solo perfil `ultra`)
-    # - config/sodiumdynamiclights-client.toml: activa luces dinámicas (y antorchas tiradas) por defecto en todos los perfiles
     # - config/enhancedcelestials2core/translations.json: obligatorio en todos los clientes (oculta `/ecc translate config`)
+    # (LambDynamicLights activa luces dinámicas FANCY + entidades + jugador por defecto sin requerir .toml gestionado)
     # (El shader activo de Iris en `config/iris.properties` y `config/DistantHorizons.toml` los gestiona ShulkerSync cliente)
     manual_files = [
       {
@@ -796,15 +781,6 @@ let
         groups = [ "ultra" ];
       }
       snappyBlocksManualFile
-      {
-        path = "config/sodiumdynamiclights-client.toml";
-        url = "https://${domain}/files/sodiumdynamiclights-client.toml";
-        hash = builtins.hashString "sha256" dynamicLightsConfigContent;
-        hash_format = "sha256";
-        size = builtins.stringLength dynamicLightsConfigContent;
-        side = "client";
-        category = "client_config";
-      }
       {
         path = "config/enhancedcelestials2core/translations.json";
         url = "https://${domain}/files/ec2-translations.json";
@@ -861,7 +837,6 @@ let
     builtins.hashString "sha256" (
       builtins.toJSON {
         inherit
-          dynamicLightsConfigContent
           ec2TranslationsConfigContent
           complementaryPresetContent
           betterF3ConfigContent
@@ -908,7 +883,7 @@ in
     "d /srv/shulkersync/files/client_mods 2755 neit nginx -"
     "L+ /srv/shulkersync/files/neit-guide-1.0.0.jar - - - - ${guideBookJar}"
     "L+ /srv/shulkersync/files/neit-sync-check-1.0.0.jar - - - - ${syncCheckJar}"
-    "L+ /srv/shulkersync/files/sodiumdynamiclights-client.toml - - - - ${dynamicLightsConfigFile}"
+    "r /srv/shulkersync/files/sodiumdynamiclights-client.toml"
     "L+ /srv/shulkersync/files/ec2-translations.json - - - - ${ec2TranslationsConfigFile}"
     "L+ /srv/shulkersync/files/ComplementaryReimagined_r5.10.1.zip.txt - - - - ${complementaryPresetFile}"
     "L+ /srv/shulkersync/files/betterf3.toml - - - - ${betterF3ConfigFile}"
@@ -929,7 +904,6 @@ in
       manifestGenConfig
       guideBookJar
       syncCheckJar
-      dynamicLightsConfigFile
       ec2TranslationsConfigFile
       complementaryPresetFile
       betterF3ConfigFile

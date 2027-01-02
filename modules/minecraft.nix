@@ -106,6 +106,7 @@ let
     "sophisticated-core:PeNbsoQ2"         # 1.5.56.2569
     "sophisticated-backpacks:xzuJatcv"    # 3.26.30.2324
     "sophisticated-storage:Ei1U3QCK"      # 1.6.33.2306 (cofres y barriles mejorables + Storage Controller)
+    "sophisticated-sorter:NBVaQWhY"       # 1.1.1 (extiende los botones de ordenar de Sophisticated al inventario del jugador y cofres/barriles vanilla)
     "construction-sticks:HVUkpyhj"        # 1.5.1 (varitas para construir/demoler rápido usando mochilas y shulkers)
     "just-hammers:SobtrAG5"               # 21.1.4 (martillos 3x3 balanceados para minar y aplanar)
     "cobweb:c10AZba0"                     # 1.4.0 (dep Soul Fire'd)
@@ -119,6 +120,7 @@ let
     "balm:b9HO7oBA"                       # 21.0.68 (dep Waystones + TrashSlot)
     "waystones:EpHwPiaA"                  # 21.1.48 (teletransporte con obeliscos)
     "trashslot:HY8Ybozd"                  # 21.1.11 (papelera en inventario)
+    "beltborne-lanterns:EJtEIU6u"         # 1.2.7 (farol colgado en el cinturón con física y luz dinámica sin ocupar manos/inventario)
     "lootr:ptToQiRD"                      # 1.11.38.128 (cofres individuales por jugador en dungeons)
     "doggy-talents-next:hbY6i2aL"         # 1.19.4 (perros compañeros con niveles, talentos, inventario e inmortales)
     "villager-recruits:IYZdzeH9"          # 1.15.2 (mercenarios aldeanos equipables: espaderos, arqueros, escuderos, jinetes)
