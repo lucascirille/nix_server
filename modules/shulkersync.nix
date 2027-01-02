@@ -474,17 +474,10 @@ let
         context = "world";
       }
       {
-        key = "key_key.sophisticatedsorter.sort";
+        key = "key_key.clientsort.op.sort";
         value = "key.keyboard.f4";
-        label = "Ordenar inventario/cofre (libera R para recetas en JEI)";
-        group = "Sophisticated Sorter";
-        context = "gui";
-      }
-      {
-        key = "key_key.sophisticatedsorter.disable";
-        value = "key.keyboard.unknown";
-        label = "Ocultar botones de orden (desactivado; libera U para usos en JEI)";
-        group = "Sophisticated Sorter";
+        label = "Ordenar inventario/cofre (libera clic medio para Sophisticated)";
+        group = "Client Sort";
         context = "gui";
       }
     ];

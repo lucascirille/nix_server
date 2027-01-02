@@ -105,7 +105,7 @@ let
     "sophisticated-core:PeNbsoQ2"         # 1.5.56.2569
     "sophisticated-backpacks:xzuJatcv"    # 3.26.30.2324
     "sophisticated-storage:Ei1U3QCK"      # 1.6.33.2306 (cofres y barriles mejorables + Storage Controller)
-    "sophisticated-sorter:NBVaQWhY"       # 1.1.1 (extiende los botones de ordenar de Sophisticated al inventario del jugador y cofres/barriles vanilla)
+    "clientsort:2c4hM8Ut"                 # 3.89.2 (botones de ordenar y transferencia rápida en inventario y cofres con aceleración server-side)
     "construction-sticks:HVUkpyhj"        # 1.5.1 (varitas para construir/demoler rápido usando mochilas y shulkers)
     "just-hammers:SobtrAG5"               # 21.1.4 (martillos 3x3 balanceados para minar y aplanar)
     "cobweb:c10AZba0"                     # 1.4.0 (dep Soul Fire'd)
