@@ -82,9 +82,8 @@ let
     "jade:j3kLnyzH"                       # 15.11.0
     "jade-addons-forge:O3F6Dkle"          # 6.1.2 (soporte extra HUD para Lootr y Waystones)
     "appleskin:uAKA6Laj"                  # 3.0.9
-    "xaeros-minimap:irjR7dHk"             # 26.6.0 (tracking global de jugadores + sync de mundo)
+    "xaeros-minimap:irjR7dHk"             # 26.6.0 (tracking global de jugadores + sync de mundo + soporte nativo de Waystones)
     "xaeros-world-map:SnQ4SoDe"           # 1.47.0 (tracking global de jugadores en mapa completo)
-    "xaeros-minimap-world-map-waystones-compatibility-forge:k8wIAiWT" # 2.1.0 (server+client; reemplaza 1.0.1 y corrige crash de Warp Plate con Xaero 26.6)
     "corpse:SElnDbg1"                     # 1.1.22
     "curios:8lywiRts"                     # 9.6.1
     "caelus:KsfI4QsR"                     # 7.0.1 (dep Elytra Slot)
